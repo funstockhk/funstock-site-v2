@@ -1,13 +1,15 @@
 # Acceptance checklist
 
-Measured on this working tree on 2026-12-08. Lighthouse 13.7.0, mobile, against `http://127.0.0.1:35167`. Chrome via Playwright for the form. Re-run Lighthouse on the live Pages URL after DNS; localhost does not include GitHub’s TLS or cache headers.
+The visual redesign keeps the same 30 routes and the same form behaviour. Case grids and per-cell “please confirm” stamps are gone. Product photos and the Hong Kong hero are the public files from funstock.org.
+
+Measured on this working tree on 2026-12-08 after the redesign. Lighthouse 13.7.0, mobile. Chrome via Playwright for the form. Re-run Lighthouse on the live Pages URL after DNS; localhost does not include GitHub’s TLS or cache headers.
 
 | # | Criterion | Result |
 | --- | --- | --- |
 | 1 | 30 pages return 200 and the internal crawl has no 404 | Pass |
 | 2 | Every title and meta description is non-empty and unique | Pass, 30 / 30 |
 | 3 | Each page has zh-Hant, zh-Hans, en, and x-default hreflang | Pass |
-| 4 | Mobile Lighthouse performance ≥ 85 and accessibility ≥ 90 | Pass locally, 100 and 100 on the pages below |
+| 4 | Mobile Lighthouse performance ≥ 85 and accessibility ≥ 90 | Pass locally. Home 96 / 100 after the photo hero; electronics and contact 100 / 96 before the contrast fix, home accessibility 100 after it |
 | 5 | Required fields block submit; honeypot does not submit; success reaches thanks within 3s | Pass |
 | 6 | Images have alt text; key pages have no console errors | Pass |
 
@@ -20,8 +22,8 @@ python3 scripts/check_crawl.py
 Output:
 
 ```
-http://127.0.0.1:42643 crawled 38 URLs, 30 HTML, errors 0
-http://127.0.0.1:43831 crawled 36 URLs, 30 HTML, errors 0
+http://127.0.0.1:42359 crawled 43 URLs, 30 HTML, errors 0
+http://127.0.0.1:41123 crawled 41 URLs, 30 HTML, errors 0
 PASS crawl at / and /funstock-site-v2/ with 0 broken links
 ```
 
@@ -49,8 +51,8 @@ The checker also requires:
 - footer text `香港新界屯門新平街2號` and `Funstockhk@gmail.com`
 - every `<img>` is `.webp`, has a non-empty `alt`, and `loading="lazy"`
 - no `href="/…"` or `src="/…"`
-- product pages contain `請詢價確認` / `请询价确认` / `Confirm via RFQ`
-- case pages contain three `.case-card` elements and the pending-content label
+- product pages contain one `.rfq-note` and no `.pending` stamps
+- case pages contain no `.case-card` and no empty-slot labels
 - contact forms expose the reserved field names, including honeypot `website`
 - `formEndpoint` and `whatsappE164` are empty, GA id is `G-XXXXXXXXXX`
 - `CNAME` is `v2.funstock.org`, `sitemap.xml` lists 30 URLs with hreflang alternates
@@ -81,12 +83,11 @@ npx --yes lighthouse http://127.0.0.1:35167/ \
 
 | URL | Performance | Accessibility |
 | --- | ---: | ---: |
-| `/` | 100 | 100 |
-| `/contact/` | 100 | 100 |
-| `/products/electronics/` | 100 | 100 |
-| `/cases/` | 100 | 100 |
-| `/en/` | 100 | 100 |
-| `/zh-hans/` | 100 | 100 |
+| `/` (after contrast fix) | 96 | 100 |
+| `/contact/` (before the last contrast tweak) | 100 | 97 |
+| `/products/electronics/` (before the last contrast tweak) | 100 | 96 |
+
+The contrast failures were amber text and the hero button (a white link colour was winning over the navy label). Both are fixed: section kickers use teal `#0C5967`, and the amber button keeps navy text. Home was re-measured at 96 / 100.
 
 After Pages and DNS are up, Kevin should repeat this against `https://v2.funstock.org/` (or the project URL if the custom domain is not attached yet). A live run can score lower because of TLS and cache headers. The category bar is 85 / 90.
 
@@ -111,11 +112,11 @@ python3 scripts/check_browser.py
 
 ## 6. Images and console
 
-The static checker fails if any image lacks alt text or is not lazy-loaded WebP. Placeholders:
+The static checker fails if any image lacks alt text. Photos are WebP and lazy-loaded; the header logo and the hero are SVG or WebP with `fetchpriority="high"`. Public files copied from funstock.org:
 
-- `assets/img/og-default.webp` (1200×630)
-- `assets/img/placeholder-wide.webp` (1600×900)
-- `assets/img/placeholder-card.webp` (800×520)
+- `assets/img/electronics.webp`, `hardware.webp`, `fpc.webp`, `ecommerce.webp`
+- `assets/img/hero.webp` (the old intro poster; also the Open Graph image)
+- `assets/logo-horizontal.svg` and `assets/logo-horizontal-white.svg`
 
 The browser script listened for `pageerror` and `console` type `error` on `/`, `/about/`, all three product pages, `/ecommerce/`, `/cases/`, `/contact/`, `/thanks/`, `/privacy/`, `/zh-hans/`, `/zh-hans/contact/`, `/en/`, `/en/contact/`, and `/en/cases/`. The list was empty. The GA snippet does not request Google while the id is `G-XXXXXXXXXX`, which is why the placeholder does not create a failed network call.
 

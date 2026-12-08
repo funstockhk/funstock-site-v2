@@ -26,8 +26,6 @@ EXPECTED = {
 }
 LOCALES = [("", "zh-Hant"), ("zh-hans", "zh-Hans"), ("en", "en")]
 ROUTES = list(EXPECTED)
-MARKERS = {"zh-Hant": "請詢價確認", "zh-Hans": "请询价确认", "en": "Confirm via RFQ"}
-MEDIA = {"zh-Hant": "素材待客戶提供", "zh-Hans": "素材待客户提供", "en": "Content pending client"}
 PRODUCTS = {"products/electronics", "products/hardware", "products/fpc"}
 FORM_NAMES = [
     "name",
@@ -194,7 +192,7 @@ def main() -> int:
         for key, values in ogs.items():
             if len(values) != 1 or not values[0].strip():
                 fail(errors, f"{public} missing {key}")
-        if ogs["og:image"] and not ogs["og:image"][0].endswith("/assets/img/og-default.webp"):
+        if ogs["og:image"] and not ogs["og:image"][0].endswith("/assets/img/hero.webp"):
             fail(errors, f"{public} unexpected og:image")
         canonical = [item.get("href", "") for item in parser.links if item.get("rel") == "canonical"]
         if len(canonical) != 1 or not canonical[0].startswith("https://v2.funstock.org"):
@@ -212,17 +210,18 @@ def main() -> int:
             src = image.get("src", "")
             if not alt.strip():
                 fail(errors, f"{public} image missing alt: {src}")
-            if not src.endswith(".webp"):
-                fail(errors, f"{public} image is not webp: {src}")
-            if image.get("loading") != "lazy":
-                fail(errors, f"{public} image missing lazy: {src}")
-        if route in PRODUCTS and MARKERS[lang] not in text:
-            fail(errors, f"{public} missing confirm marker")
-        if route == "cases":
-            if parser.case_cards != 3:
-                fail(errors, f"{public} has {parser.case_cards} case cards")
-            if MEDIA[lang] not in text:
-                fail(errors, f"{public} missing media marker")
+            if not (src.endswith(".webp") or src.endswith(".svg")):
+                fail(errors, f"{public} image is not webp or svg: {src}")
+            if image.get("loading") != "lazy" and image.get("fetchpriority") != "high":
+                fail(errors, f"{public} image missing lazy or high priority: {src}")
+        if 'class="pending"' in text or "case-card" in text:
+            fail(errors, f"{public} still has placeholder stamps or empty case cards")
+        if route in PRODUCTS and "rfq-note" not in text:
+            fail(errors, f"{public} missing the single RFQ footnote")
+        if route == "cases" and parser.case_cards != 0:
+            fail(errors, f"{public} has {parser.case_cards} case cards")
+        if route in ("", "cases") and any(token in text for token in ("案例位", "案例位置", "Case slot", "素材待客戶提供", "Content pending client")):
+            fail(errors, f"{public} still advertises empty case slots")
         if route == "contact":
             if set(parser.form_names) != set(FORM_NAMES) or len(parser.form_names) != len(FORM_NAMES):
                 fail(errors, f"{public} form names {parser.form_names}")

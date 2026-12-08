@@ -50,9 +50,16 @@ CRUMBS = {
 PRODUCT_IDS = ("electronics", "hardware", "fpc")
 ADDRESS = "香港新界屯門新平街2號"
 EMAIL = "Funstockhk@gmail.com"
-WIDE = ("assets/img/placeholder-wide.webp", 1600, 900)
-CARD = ("assets/img/placeholder-card.webp", 800, 520)
-OG = "assets/img/og-default.webp"
+IMAGES = {
+    "electronics": ("assets/img/electronics.webp", 960, 640),
+    "hardware": ("assets/img/hardware.webp", 960, 640),
+    "fpc": ("assets/img/fpc.webp", 960, 640),
+    "ecommerce": ("assets/img/ecommerce.webp", 1024, 572),
+    "hero": ("assets/img/hero.webp", 1920, 1080),
+}
+LOGO = "assets/logo-horizontal.svg"
+LOGO_WHITE = "assets/logo-horizontal-white.svg"
+OG = IMAGES["hero"][0]
 FORBIDDEN = (
     "https://script.google.com",
     "AIza",
@@ -126,19 +133,15 @@ def json_ld(obj: object) -> str:
     return '<script type="application/ld+json">' + raw + "</script>"
 
 
-def cell(value: object, confirm: str) -> str:
-    if value is None:
-        return f'<span class="pending">{esc(confirm)}</span>'
-    return esc(value)
-
-
-def render_table(caption: str, rows: list, confirm: str, col_item: str, col_status: str) -> str:
+def render_table(caption: str, rows: list, col_item: str, col_status: str) -> str:
     body = []
     for row in rows:
+        if not row.get("value"):
+            continue
         body.append(
             "<tr>"
             f'<th scope="row">{esc(row["label"])}</th>'
-            f"<td>{cell(row['value'], confirm)}</td>"
+            f"<td>{esc(row['value'])}</td>"
             "</tr>"
         )
     return (
@@ -176,14 +179,11 @@ def render_band(copy: str, href: str, label: str) -> str:
     )
 
 
-def props_from(rows: list, confirm: str) -> list:
+def props_from(rows: list) -> list:
     return [
-        {
-            "@type": "PropertyValue",
-            "name": row["label"],
-            "value": confirm if row["value"] is None else row["value"],
-        }
+        {"@type": "PropertyValue", "name": row["label"], "value": row["value"]}
         for row in rows
+        if row.get("value")
     ]
 
 
@@ -235,13 +235,14 @@ class Builder:
                 f'<li><a href="{esc(href)}" hreflang="{esc(other["html_lang"])}" '
                 f'lang="{esc(other["html_lang"])}"{current}>{esc(other["switch"])}</a></li>'
             )
+        logo = self.file_href(locale, page_id, LOGO)
+        contact = self.href(locale, page_id, "contact")
         return (
             '<header class="site-header"><div class="wrap header-bar">'
-            f'<a class="brand" href="{esc(home)}"><span class="brand-mark">FUNSTOCK</span>'
-            '<span class="brand-sub">LIMITED · 趣倉</span></a>'
+            f'<a class="brand" href="{esc(home)}"><img class="logo" src="{esc(logo)}" alt="趣倉有限公司 FUNSTOCK LIMITED" width="187" height="64" fetchpriority="high"></a>'
             '<div class="header-end">'
-            f'<a class="header-mail" href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>'
             f'<nav class="locale-nav" aria-label="{esc(ui["locale_label"])}"><ul>{"".join(locales)}</ul></nav>'
+            f'<a class="btn btn-amber header-cta" href="{esc(contact)}">{esc(ui["header_cta"])}</a>'
             f'<button type="button" class="nav-btn" data-nav-toggle aria-expanded="false" aria-controls="site-nav" '
             f'data-label-open="{esc(ui["menu_open"])}" data-label-close="{esc(ui["menu_close"])}">'
             f'{esc(ui["menu_open"])}</button>'
@@ -256,10 +257,11 @@ class Builder:
         privacy_current = ' aria-current="page"' if page_id == "privacy" else ""
         contact_current = ' aria-current="page"' if page_id == "contact" else ""
         gloss = f"<p>{esc(ui['address_gloss'])}</p>" if ui.get("address_gloss") else ""
+        logo = self.file_href(locale, page_id, LOGO_WHITE)
         return (
             '<footer class="site-footer"><div class="wrap footer-grid">'
             "<div>"
-            "<p class=\"brand-mark\">FUNSTOCK</p>"
+            f'<img class="footer-logo" src="{esc(logo)}" alt="FUNSTOCK LIMITED" width="187" height="64" loading="lazy">'
             f"<p>{esc(ui['footer_blurb'])}</p>"
             "</div><div>"
             f"<p><strong>{esc(ui['address_label'])}</strong><br>{esc(ADDRESS)}</p>"
@@ -336,13 +338,13 @@ class Builder:
             f'<meta property="og:url" content="{esc(canonical)}">\n'
             f'<meta property="og:image" content="{esc(og_image)}">\n'
             f'<meta property="og:image:alt" content="{esc(ui["og_image_alt"])}">\n'
-            '<meta property="og:image:width" content="1200">\n'
-            '<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:width" content="1920">\n'
+            '<meta property="og:image:height" content="1080">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<meta name="twitter:title" content="{esc(title)}">\n'
             f'<meta name="twitter:description" content="{esc(description)}">\n'
             f'<meta name="twitter:image" content="{esc(og_image)}">\n'
-            '<meta name="theme-color" content="#1a3c32">\n'
+            '<meta name="theme-color" content="#0B2545">\n'
             f'<link rel="icon" href="{esc(icon)}" type="image/svg+xml">\n'
             f'<link rel="stylesheet" href="{esc(css)}">\n'
             "<!-- Generated by scripts/build.py. Edit scripts/content_*.py and site.config.json, then rebuild. -->\n"
@@ -414,16 +416,16 @@ class Builder:
                 }
             )
         if page_id in PRODUCT_IDS:
-            rows = page["confirm_rows"] + page["capability_rows"]
             graph.append(
                 {
                     "@type": "Product",
                     "name": page["h1"],
                     "category": page["category"],
                     "description": page["description"],
+                    "image": asset_url(self.config, IMAGES[page_id][0]),
                     "brand": {"@type": "Brand", "name": "FUNSTOCK"},
                     "url": canonical,
-                    "additionalProperty": props_from(rows, ui["confirm"]),
+                    "additionalProperty": props_from(page["scope_rows"]),
                 }
             )
         if page_id == "ecommerce":
@@ -433,14 +435,27 @@ class Builder:
                     "name": page["h1"],
                     "serviceType": page["h1"],
                     "description": page["description"],
+                    "image": asset_url(self.config, IMAGES["ecommerce"][0]),
                     "url": canonical,
                     "provider": {"@type": "Organization", "name": "FUNSTOCK LIMITED", "url": site_root},
-                    "additionalProperty": props_from(page["scope_rows"], ui["confirm"]),
+                    "additionalProperty": [
+                        {"@type": "PropertyValue", "name": item["title"], "value": item["text"]}
+                        for item in page["platforms"]
+                    ],
                 }
             )
         return json_ld({"@context": "https://schema.org", "@graph": graph})
 
-    def shell(self, locale: dict, ui: dict, page_id: str, page: dict, inner: str, band: str = "") -> str:
+    def photo(self, locale: dict, page_id: str, key: str, alt: str, eager: bool = False) -> str:
+        path, width, height = IMAGES[key]
+        src = self.file_href(locale, page_id, path)
+        priority = 'fetchpriority="high"' if eager else 'loading="lazy"'
+        return (
+            f'<img src="{esc(src)}" alt="{esc(alt)}" width="{width}" height="{height}" '
+            f'decoding="async" {priority}>'
+        )
+
+    def shell(self, locale: dict, ui: dict, page_id: str, page: dict, inner: str, band: str = "", lead: str = "") -> str:
         js_config = self.file_href(locale, page_id, "assets/js/config.js")
         js_site = self.file_href(locale, page_id, "assets/js/site.js")
         return (
@@ -448,7 +463,9 @@ class Builder:
             + f'<body class="locale-{esc(locale["id"])} page-{esc(page_id)}">\n'
             + f'<a class="skip" href="#content">{esc(ui["skip"])}</a>\n'
             + self.render_header(locale, ui, page_id)
-            + '<main id="content" tabindex="-1"><div class="wrap">'
+            + '<main id="content" tabindex="-1">'
+            + lead
+            + '<div class="wrap">'
             + self.render_crumbs(locale, ui, page_id)
             + f"{inner}</div>{band}</main>"
             + self.render_footer(locale, ui, page_id)
@@ -460,156 +477,164 @@ class Builder:
 
     def home(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "home", "contact")
-        lines = []
+        hero_img = self.photo(locale, "home", "hero", page["hero_alt"], eager=True)
         cards = []
-        for index, line in enumerate(page["lines"], start=1):
+        for line in page["lines"]:
             href = self.href(locale, "home", line["id"])
-            lines.append(
-                "<li>"
-                f'<a href="{esc(href)}">{index:02d} {esc(line["title"])}</a>'
-                f'<span class="pending">{esc(ui["terms_confirm"])}</span>'
-                "</li>"
-            )
+            img = self.photo(locale, "home", line["id"], line["title"])
             cards.append(
-                '<article class="card">'
-                f'<h3><a href="{esc(href)}">{esc(line["title"])}</a></h3>'
-                f'<p>{esc(line["text"])}</p></article>'
+                f'<a class="photo-card" href="{esc(href)}">{img}<div>'
+                f'<h3>{esc(line["title"])}</h3><p>{esc(line["text"])}</p></div></a>'
             )
-        steps = []
-        for index, step in enumerate(page["steps"], start=1):
-            steps.append(
-                "<li>"
-                f'<span class="num">{index:02d}</span>'
-                f'<h3>{esc(step["title"])}</h3>'
-                f'<p>{esc(step["text"])}</p></li>'
-            )
-        ecom = self.href(locale, "home", "ecommerce")
-        cases = self.href(locale, "home", "cases")
-        inner = (
-            '<section class="hero"><div class="hero-grid"><div>'
+        services = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["services"]
+        )
+        platforms = "".join(
+            f'<article class="platform"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["platforms"]
+        )
+
+        def steps(items: list) -> str:
+            rows = []
+            for index, step in enumerate(items, start=1):
+                rows.append(
+                    f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3>'
+                    f'<p>{esc(step["text"])}</p></div></li>'
+                )
+            return "".join(rows)
+
+        lead = (
+            '<section class="hero"><div class="wrap hero-grid"><div>'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
+            f'<p class="hero-sub">{esc(page["hero_sub"])}</p>'
             f'<p class="lede">{esc(page["lede"])}</p>'
             '<div class="actions">'
-            f'<a class="btn btn-primary" href="{esc(contact)}">{esc(page["primary_cta"])}</a>'
-            f'<a class="btn btn-ghost" href="#lines">{esc(page["secondary_cta"])}</a>'
-            "</div>"
-            f'<p class="fine">{esc(ADDRESS)} · <a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a></p>'
-            "</div>"
-            f'<aside class="spec-sheet" aria-label="{esc(page["sheet_kicker"])}">'
-            '<div class="spec-top">'
-            f'<p class="spec-kicker">{esc(page["sheet_kicker"])}</p>'
-            f'<p class="stamp">{esc(ui["stamp"])}</p></div>'
-            f'<ol>{"".join(lines)}</ol>'
-            f'<p class="fine">{esc(page["sheet_note"])}</p>'
-            "</aside></div></section>"
-            f'<section class="section" id="lines"><h2>{esc(page["lines_title"])}</h2>'
-            f'<div class="grid-4">{"".join(cards)}</div></section>'
-            f'<section class="section"><h2>{esc(page["steps_title"])}</h2>'
-            f'<ol class="steps">{"".join(steps)}</ol></section>'
+            f'<a class="btn btn-amber" href="{esc(contact)}">{esc(page["primary_cta"])}</a>'
+            f'<a class="btn btn-ghost" href="#catalog">{esc(page["secondary_cta"])}</a>'
+            "</div></div>"
+            f'<div class="hero-photo">{hero_img}</div></div></section>'
+        )
+        inner = (
+            f'<section class="catalog" id="catalog"><div class="section-head"><h2>{esc(page["lines_title"])}</h2></div>'
+            f'<div class="grid-4">{"".join(cards)}</div>'
+            f'<p class="rfq-note">{esc(page["footnote"])}</p></section>'
+            f'<section class="section"><div class="section-head"><p class="kicker">{esc(page["services_kicker"])}</p>'
+            f'<h2>{esc(page["services_title"])}</h2></div><div class="grid-3">{services}</div></section>'
+            f'<section class="section band-paper"><div class="section-head"><p class="kicker">{esc(page["platforms_kicker"])}</p>'
+            f'<h2>{esc(page["platforms_title"])}</h2></div><div class="grid-4">{platforms}</div></section>'
+            f'<section class="section"><div class="section-head"><p class="kicker">{esc(page["process_kicker"])}</p>'
+            f'<h2>{esc(page["process_title"])}</h2></div><div class="process-grid">'
+            f'<div class="process-col"><h3>{esc(page["trade_title"])}</h3><ol class="steps">{steps(page["trade_steps"])}</ol></div>'
+            f'<div class="process-col"><h3>{esc(page["dtc_title"])}</h3><ol class="steps">{steps(page["dtc_steps"])}</ol></div>'
+            "</div></section>"
         )
         band = (
-            '<section class="band"><div class="wrap">'
-            f'<h2>{esc(page["ecom_title"])}</h2>'
-            f'<p>{esc(page["ecom_text"])}</p>'
-            f'<a class="btn btn-primary" href="{esc(ecom)}">{esc(page["ecom_cta"])}</a>'
-            "</div></section>"
-            '<section class="section"><div class="wrap">'
-            f'<h2>{esc(page["cases_title"])}</h2>'
-            f'<p>{esc(page["cases_text"])}</p>'
-            f'<a class="btn btn-ghost" href="{esc(cases)}">{esc(page["cases_cta"])}</a>'
+            '<section class="cta-band"><div class="wrap"><div>'
+            f'<h2>{esc(page["cta_title"])}</h2><p>{esc(page["cta_text"])}</p></div>'
+            f'<a class="btn btn-amber" href="{esc(contact)}">{esc(page["cta_label"])}</a>'
             "</div></section>"
         )
-        return self.shell(locale, ui, "home", page, inner, band)
+        return self.shell(locale, ui, "home", page, inner, band, lead)
 
     def about(self, locale: dict, ui: dict, page: dict) -> str:
-        src = self.file_href(locale, "about", WIDE[0])
         contact = self.href(locale, "about", "contact")
-        slots = "".join(f"<li>{esc(item)}</li>" for item in page["slots"])
+        photo = self.photo(locale, "about", "hero", page["image_alt"])
+        focus = "".join(f"<li>{esc(item)}</li>" for item in page["focus"])
         inner = (
-            '<div class="page-head">'
+            '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
+            f'<div class="split">{photo}<div>'
             + render_paragraphs(page["paragraphs"])
-            + render_table(page["facts_caption"], page["facts"], ui["confirm"], ui["col_item"], ui["col_status"])
-            + render_figure(src, page["figure_alt"], page["figure_caption"] + " " + ui["pending_media"], WIDE[1], WIDE[2])
-            + f'<h2>{esc(page["slots_title"])}</h2><ul class="prose">{slots}</ul>'
+            + f'<h2>{esc(page["focus_title"])}</h2><ul class="plain-list">{focus}</ul></div></div>'
+            + render_table(page["facts_caption"], page["facts"], ui["col_item"], ui["col_status"])
         )
-        return self.shell(locale, ui, "about", page, inner, render_band(page["lede"], contact, page["cta"]))
+        band = (
+            '<section class="cta-band"><div class="wrap"><div><h2>'
+            + esc(page["cta"])
+            + "</h2></div>"
+            + f'<a class="btn btn-amber" href="{esc(contact)}">{esc(ui["header_cta"])}</a></div></section>'
+        )
+        return self.shell(locale, ui, "about", page, inner, band)
 
     def product(self, locale: dict, ui: dict, page_id: str, page: dict) -> str:
-        src = self.file_href(locale, page_id, WIDE[0])
         contact = self.href(locale, page_id, "contact") + "?category=" + page_id
-        steps = "".join(f"<li>{esc(item)}</li>" for item in page["steps"])
+        photo = self.photo(locale, page_id, page_id, page["image_alt"], eager=True)
+        highlights = "".join(f"<li>{esc(item)}</li>" for item in page["highlights"])
         others = []
         for other_id in list(PRODUCT_IDS) + ["ecommerce"]:
             if other_id == page_id:
                 continue
             href = self.href(locale, page_id, other_id)
+            img = self.photo(locale, page_id, other_id, ui["crumb"][other_id])
             others.append(
-                f'<article class="card"><h3><a href="{esc(href)}">{esc(ui["crumb"][other_id])}</a></h3></article>'
+                f'<a class="photo-card" href="{esc(href)}">{img}<div><h3>{esc(ui["crumb"][other_id])}</h3></div></a>'
             )
         inner = (
-            '<div class="page-head">'
+            '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
-            + render_figure(src, page["figure_alt"], page["figure_caption"] + " " + ui["pending_media"], WIDE[1], WIDE[2])
+            + photo.replace("<img ", '<img class="feature-img" ', 1)
+            + '<div class="split"><div>'
             + render_paragraphs(page["paragraphs"])
-            + f'<h2>{esc(page["confirm_title"])}</h2>'
-            + render_table(page["confirm_caption"], page["confirm_rows"], ui["confirm"], ui["col_item"], ui["col_status"])
-            + f'<h2>{esc(page["capability_title"])}</h2>'
-            + render_table(
-                page["capability_caption"],
-                page["capability_rows"],
-                ui["confirm"],
-                ui["col_item"],
-                ui["col_status"],
-            )
-            + f'<h2>{esc(page["steps_title"])}</h2><ol class="prose">{steps}</ol>'
+            + f'<h2>{esc(page["highlights_title"])}</h2><ul class="plain-list">{highlights}</ul></div><div>'
+            + f'<h2>{esc(page["scope_title"])}</h2>'
+            + render_table(page["scope_caption"], page["scope_rows"], ui["col_item"], ui["col_status"])
+            + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p></div></div>'
             + f'<h2>{esc(ui["other_title"])}</h2><div class="grid-3">{"".join(others)}</div>'
         )
-        return self.shell(locale, ui, page_id, page, inner, render_band(page["lede"], contact, page["cta"]))
+        band = (
+            '<section class="cta-band"><div class="wrap"><div><h2>'
+            + esc(page["cta"])
+            + "</h2></div>"
+            + f'<a class="btn btn-amber" href="{esc(contact)}">{esc(ui["header_cta"])}</a></div></section>'
+        )
+        return self.shell(locale, ui, page_id, page, inner, band)
 
     def ecommerce(self, locale: dict, ui: dict, page: dict) -> str:
-        src = self.file_href(locale, "ecommerce", WIDE[0])
         contact = self.href(locale, "ecommerce", "contact") + "?category=ecommerce"
+        photo = self.photo(locale, "ecommerce", "ecommerce", page["image_alt"], eager=True)
+        cards = "".join(
+            f'<article class="platform"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["platforms"]
+        )
         inner = (
-            '<div class="page-head">'
+            '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
-            + render_figure(src, page["figure_alt"], page["figure_caption"] + " " + ui["pending_media"], WIDE[1], WIDE[2])
+            + photo.replace("<img ", '<img class="feature-img" ', 1)
             + render_paragraphs(page["paragraphs"])
-            + f'<h2>{esc(page["scope_title"])}</h2>'
-            + render_table(page["scope_caption"], page["scope_rows"], ui["confirm"], ui["col_item"], ui["col_status"])
-            + f'<h2>{esc(page["note_title"])}</h2><p class="prose">{esc(page["note"])}</p>'
+            + f'<h2>{esc(page["platforms_title"])}</h2><div class="grid-2">{cards}</div>'
+            + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p>'
         )
-        return self.shell(locale, ui, "ecommerce", page, inner, render_band(page["lede"], contact, page["cta"]))
+        band = (
+            '<section class="cta-band"><div class="wrap"><div><h2>'
+            + esc(page["cta"])
+            + "</h2></div>"
+            + f'<a class="btn btn-amber" href="{esc(contact)}">{esc(ui["header_cta"])}</a></div></section>'
+        )
+        return self.shell(locale, ui, "ecommerce", page, inner, band)
 
     def cases(self, locale: dict, ui: dict, page: dict) -> str:
-        cards = []
-        src = self.file_href(locale, "cases", CARD[0])
-        for card in page["cards"]:
-            rows = "".join(
-                f'<div><dt>{esc(row["label"])}</dt><dd>{esc(row["value"])}</dd></div>' for row in card["rows"]
-            )
-            cards.append(
-                '<article class="case-card">'
-                f'<p class="pending">{esc(ui["pending_media"])}</p>'
-                f'<img src="{esc(src)}" alt="{esc(card["alt"])}" width="{CARD[1]}" height="{CARD[2]}" loading="lazy" decoding="async">'
-                f'<h3>{esc(card["title"])}</h3><dl class="meta">{rows}</dl></article>'
-            )
         contact = self.href(locale, "cases", "contact")
         inner = (
-            '<div class="page-head">'
+            '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
-            f'<h2>{esc(page["grid_title"])}</h2><div class="grid-3">{"".join(cards)}</div>'
         )
-        return self.shell(locale, ui, "cases", page, inner, render_band(page["lede"], contact, page["cta"]))
+        band = (
+            '<section class="cta-band"><div class="wrap"><div><h2>'
+            + esc(page["cta"])
+            + "</h2></div>"
+            + f'<a class="btn btn-amber" href="{esc(contact)}">{esc(ui["header_cta"])}</a></div></section>'
+        )
+        return self.shell(locale, ui, "cases", page, inner, band)
 
     def contact(self, locale: dict, ui: dict, page: dict) -> str:
         thanks = self.href(locale, "contact", "thanks")

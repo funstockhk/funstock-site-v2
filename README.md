@@ -1,6 +1,8 @@
 # FUNSTOCK site v2
 
-Static B2B enquiry site for FUNSTOCK LIMITED（趣倉有限公司）. Thirty HTML pages: ten templates in Traditional Chinese, Simplified Chinese, and English. No backend, no secrets, and no build step is required to serve the files already committed in this repository.
+Static company site for FUNSTOCK LIMITED（趣倉有限公司）, restyled to sit closer to the live site at funstock.org: navy, teal, and amber, a Hong Kong hero, and the public product photos. Thirty HTML pages: ten templates in Traditional Chinese, Simplified Chinese, and English. The RFQ form is the main call to action, not the voice of the whole page. No backend, no secrets, and no build step is required to serve the committed HTML.
+
+Product photos, the Hong Kong hero, and the wordmarks were copied from the public files on funstock.org (`/assets/img/electronics.webp`, `hardware.webp`, `fpc.webp`, `ecommerce.webp`, `/assets/video/funstock-intro-poster.webp`, and the two logo SVGs) after each URL returned the image. They are not new product photography. Case studies stay unpublished: `/cases/` is a short note, and the home page has no case grid. Specifications, certifications, MOQ, and lead times that are not listed are covered by one footnote, not a stamp on every card.
 
 ## Preview URLs
 
@@ -43,20 +45,21 @@ en/                           English mirror
 assets/css/site.css           shared stylesheet (no Tailwind runtime)
 assets/js/config.js           generated from site.config.json
 assets/js/site.js             menu, form, analytics and WhatsApp stubs
-assets/img/*.webp             labeled placeholders, not product photos
+assets/img/*.webp             public photos from funstock.org, plus hero.webp
+assets/logo-horizontal.svg
+assets/logo-horizontal-white.svg
 assets/favicon.svg
 scripts/build.py              regenerates HTML, sitemap, robots, CNAME, config.js
 scripts/content.py            locale bundle
 scripts/content_zh_hant.py
 scripts/content_zh_hans.py
 scripts/content_en.py
-scripts/make_placeholders.py
 scripts/check_static.py
 scripts/check_crawl.py
 scripts/check_browser.py
 ```
 
-Tailwind’s CDN script is intentionally not used. It compiles in the browser and would drag the performance score down. Styling is one shared stylesheet.
+Styling is one shared stylesheet using the live site’s navy (`#0B2545`), teal (`#0C5967`), and amber (`#F5A524`). Tailwind’s browser compiler is not loaded.
 
 ## Relative links, and the one path setting
 
@@ -145,15 +148,11 @@ Category links such as “Enquire about FPC” land on `contact/?category=fpc` a
 
 `whatsappE164` is empty. The WhatsApp control records `whatsapp_click` and tells the visitor to use email. When a number is set (digits and country code, no `+`), the same control opens `https://wa.me/`.
 
-## What is intentionally blank
+## What is intentionally not invented
 
-Case studies, MOQ, lead times, certifications, and product photos are not invented. Empty cells say:
+Case studies are not on the site until the client supplies them. `/cases/` says they will be published then, and the home page does not show a case section. MOQ, lead times, and certification numbers are not filled in. Each product page and the home page carry one footnote: anything not listed is confirmed in writing with the RFQ.
 
-- Traditional: `請詢價確認` and `素材待客戶提供`
-- Simplified: `请询价确认` and `素材待客户提供`
-- English: `Confirm via RFQ` and `Content pending client`
-
-The footer address on every page is exactly `香港新界屯門新平街2號`. Email is `Funstockhk@gmail.com`. The about page also quotes the longer office line published on funstock.org and marks it pending confirmation. No performance statistics are copied onto this site.
+The footer address on every page is exactly `香港新界屯門新平街2號`. Email is `Funstockhk@gmail.com`. The about page also shows the Tuen Mun Industrial Centre office line published on funstock.org. The 10+ / 100+ marketing counts from the old about page are not repeated here.
 
 ## GitHub Pages
 
