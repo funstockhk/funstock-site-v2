@@ -115,6 +115,7 @@ def main() -> int:
             "/en/",
             "/en/contact/",
             "/en/cases/",
+            "/404.html",
         ]
         for path in key_pages:
             watch(page, path)
@@ -126,8 +127,20 @@ def main() -> int:
         page.set_viewport_size({"width": 1280, "height": 800})
         page.goto(origin + "/", wait_until="networkidle")
         page.screenshot(path="/tmp/funstock-home-desktop.png", full_page=True)
+        if not page.locator(".header-cta").is_visible():
+            failures.append("desktop header enquiry CTA is hidden")
         page.set_viewport_size({"width": 390, "height": 844})
         page.screenshot(path="/tmp/funstock-home-mobile.png", full_page=True)
+        for path, contact in (("/", "/contact/"), ("/zh-hans/", "/zh-hans/contact/"), ("/en/", "/en/contact/")):
+            page.goto(origin + path, wait_until="domcontentloaded")
+            cta = page.locator(".header-cta")
+            box = cta.bounding_box()
+            if not cta.is_visible() or not box or box["width"] < 120 or box["height"] < 36:
+                failures.append(f"mobile header enquiry CTA missing on {path}: {box}")
+            cta.click()
+            page.wait_for_load_state("domcontentloaded")
+            if not page.url.rstrip("/").endswith(contact.rstrip("/")):
+                failures.append(f"mobile header CTA from {path} landed on {page.url}")
         page.goto(origin + "/contact/", wait_until="networkidle")
         page.screenshot(path="/tmp/funstock-contact-mobile.png", full_page=True)
         page.goto(origin + "/en/products/hardware/", wait_until="networkidle")
@@ -182,6 +195,12 @@ def main() -> int:
             failures.append("preview thanks message stayed hidden")
         if page.locator("[data-thanks-sent]").get_attribute("hidden") is None:
             failures.append("sent message visible on preview")
+        preview_text = preview.inner_text()
+        if "Funstockhk@gmail.com" not in preview_text or "was not sent" not in preview_text.lower():
+            failures.append(f"preview thanks message still implies delivery: {preview_text}")
+        heading = page.locator("h1").inner_text().lower()
+        if "received" in heading or "confirmation" in heading or heading == "enquiry sent":
+            failures.append(f"thanks heading implies receipt: {heading}")
 
         page.goto(origin + "/contact/", wait_until="domcontentloaded")
         page.wait_for_selector("#rfq-submit:enabled")
@@ -211,14 +230,91 @@ def main() -> int:
         if POSTS["count"] - before != 1:
             failures.append(f"double submit produced {POSTS['count'] - before} requests")
 
-        page.goto(origin + "/contact/", wait_until="domcontentloaded")
-        page.locator("[data-whatsapp]").first.click()
-        note = page.locator("[data-whatsapp-status]").first
-        if note.get_attribute("hidden") is not None or not (note.inner_text() or "").strip():
-            failures.append("whatsapp click did not show a pending message")
-        events = page.evaluate("() => (window.dataLayer || []).filter(entry => entry && entry[0] === 'event').map(entry => entry[1])")
-        if "whatsapp_click" not in events:
-            failures.append(f"whatsapp_click missing from dataLayer: {events}")
+        for path in ("/", "/contact/", "/zh-hans/", "/zh-hans/contact/", "/en/", "/en/contact/"):
+            page.goto(origin + path, wait_until="domcontentloaded")
+            visible = page.locator("[data-whatsapp]:visible").count()
+            if page.locator("[data-whatsapp]").count() or visible:
+                failures.append(f"empty WhatsApp control still present on {path}")
+
+        for path, banned in (
+            ("/thanks/", "已收到"),
+            ("/zh-hans/thanks/", "已收到"),
+            ("/en/thanks/", "Received"),
+        ):
+            page.goto(origin + path, wait_until="domcontentloaded")
+            crumb = page.locator(".crumbs [aria-current='page']").inner_text()
+            h1 = page.locator("h1").inner_text()
+            if banned in crumb or banned in h1:
+                failures.append(f"{path} still says the enquiry was received: {crumb} / {h1}")
+            if "Funstockhk@gmail.com" not in page.locator("[data-thanks-default]").inner_text():
+                failures.append(f"{path} default thanks message missing email")
+
+        routed = []
+
+        def show_missing(url_path: str):
+            pattern = "**" + url_path
+
+            def handler(route):
+                # GitHub Pages returns this file with status 404. The check uses 200
+                # so Chrome does not log the document itself as a failed resource.
+                # The address stays on the missing path, which is what link resolution uses.
+                route.fulfill(
+                    status=200,
+                    content_type="text/html; charset=utf-8",
+                    body=(ROOT / "404.html").read_text(encoding="utf-8"),
+                )
+
+            page.route(pattern, handler)
+            routed.append((pattern, handler))
+            page.goto(origin + url_path, wait_until="domcontentloaded")
+
+        show_missing("/products/missing-page")
+        deep = page.evaluate(
+            """() => {
+              const home = document.querySelector('[data-not-found-lang="zh-Hant"] a.btn-teal');
+              const enquiry = document.querySelector('[data-not-found-lang="en"] a.btn-amber');
+              const header = document.querySelector('.site-header');
+              return {
+                home: home ? home.href : '',
+                enquiry: enquiry ? enquiry.href : '',
+                sticky: header ? getComputedStyle(header).position : '',
+                lang: document.documentElement.lang
+              };
+            }"""
+        )
+        if str(deep.get("home", "")).rstrip("/") != origin.rstrip("/"):
+            failures.append(f"deep 404 home link resolved wrong: {deep}")
+        enquiry_url = str(deep.get("enquiry", "")).rstrip("/")
+        if not enquiry_url.endswith("/en/contact"):
+            failures.append(f"deep 404 enquiry link resolved wrong: {deep}")
+        if deep.get("sticky") != "sticky":
+            failures.append(f"deep 404 did not load site chrome: {deep}")
+        if deep.get("lang") != "zh-Hant":
+            failures.append(f"deep 404 language: {deep}")
+
+        show_missing("/funstock-site-v2/en/missing")
+        prefixed = page.evaluate(
+            """() => {
+              const enquiry = document.querySelector('[data-not-found-lang="en"] a.btn-amber');
+              const header = document.querySelector('.site-header');
+              return {
+                enquiry: enquiry ? enquiry.href : '',
+                lang: document.documentElement.lang,
+                h1: document.querySelector('h1') ? document.querySelector('h1').textContent : '',
+                sticky: header ? getComputedStyle(header).position : ''
+              };
+            }"""
+        )
+        if prefixed.get("sticky") != "sticky":
+            failures.append(f"project-path 404 did not load site chrome: {prefixed}")
+        # 404.html's <base> follows pathPrefix (empty on the public host), so a missing
+        # project-path URL still resolves enquiry links and assets at the site root.
+        if not str(prefixed.get("enquiry", "")).rstrip("/").endswith("/en/contact"):
+            failures.append(f"project-path 404 enquiry link: {prefixed}")
+        if prefixed.get("lang") != "en" or prefixed.get("h1") != "Page not found":
+            failures.append(f"project-path 404 language: {prefixed}")
+        for pattern, handler in routed:
+            page.unroute(pattern, handler)
 
         browser.close()
 

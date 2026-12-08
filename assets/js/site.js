@@ -1,6 +1,7 @@
 /* FUNSTOCK front-end behaviour.
    Form endpoint, GA4 ID, and WhatsApp number come from assets/js/config.js.
    Leave formEndpoint empty (TODO) until a real endpoint exists. Never put secrets here.
+   An empty or placeholder whatsappE164 hides WhatsApp controls instead of showing a tip.
 */
 (function () {
   "use strict";
@@ -83,26 +84,50 @@
     });
   }
 
+  function whatsappDigits() {
+    var raw = String(cfg.whatsappE164 || "").trim();
+    var key = raw.toLowerCase();
+    if (
+      !raw ||
+      key === "todo" ||
+      key === "placeholder" ||
+      key === "xxx" ||
+      key === "xxxxxxxx" ||
+      key === "whatsapp" ||
+      key === "wa" ||
+      key === "tbd" ||
+      key === "none" ||
+      key === "n/a" ||
+      key === "na"
+    ) {
+      return "";
+    }
+    if (/[A-Za-z]/.test(raw)) return "";
+    var digits = raw.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15) return "";
+    if (/^0+$/.test(digits)) return "";
+    return digits;
+  }
+
   function initWhatsApp() {
-    var digits = String(cfg.whatsappE164 || "").replace(/\D/g, "");
+    var digits = whatsappDigits();
     var buttons = document.querySelectorAll("[data-whatsapp]");
     Array.prototype.forEach.call(buttons, function (el) {
+      if (!digits) {
+        var slot = el.closest ? el.closest("[data-whatsapp-slot]") : null;
+        if (slot) slot.hidden = true;
+        el.hidden = true;
+        var parent = el.parentElement;
+        var status = parent ? parent.querySelector("[data-whatsapp-status]") : null;
+        if (status) status.hidden = true;
+        return;
+      }
       el.addEventListener("click", function () {
         track("whatsapp_click", {
           event_category: "contact",
-          has_number: digits ? "true" : "false"
+          has_number: "true"
         });
-        if (digits) {
-          window.open("https://wa.me/" + digits, "_blank", "noopener,noreferrer");
-          return;
-        }
-        var parent = el.parentElement;
-        var status = parent ? parent.querySelector("[data-whatsapp-status]") : null;
-        if (!status) status = document.querySelector("[data-whatsapp-status]");
-        if (status) {
-          status.hidden = false;
-          status.textContent = el.getAttribute("data-pending") || "";
-        }
+        window.open("https://wa.me/" + digits, "_blank", "noopener,noreferrer");
       });
     });
   }
@@ -122,6 +147,13 @@
       if (!nodes[key]) return;
       nodes[key].hidden = key !== show;
     });
+    var heading = document.querySelector("[data-thanks-heading]");
+    if (show === "sent" && heading) {
+      var sentHeading = heading.getAttribute("data-sent-heading");
+      var sentTitle = heading.getAttribute("data-sent-title");
+      if (sentHeading) heading.textContent = sentHeading;
+      if (sentTitle) document.title = sentTitle;
+    }
   }
 
   function fieldValue(form, name) {

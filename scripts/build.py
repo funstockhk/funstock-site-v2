@@ -50,6 +50,19 @@ CRUMBS = {
 PRODUCT_IDS = ("electronics", "hardware", "fpc")
 ADDRESS = "香港新界屯門新平街2號"
 EMAIL = "Funstockhk@gmail.com"
+WHATSAPP_PLACEHOLDERS = {
+    "",
+    "todo",
+    "placeholder",
+    "xxx",
+    "xxxxxxxx",
+    "whatsapp",
+    "wa",
+    "tbd",
+    "none",
+    "n/a",
+    "na",
+}
 IMAGES = {
     "electronics": ("assets/img/electronics.webp", 960, 640),
     "hardware": ("assets/img/hardware.webp", 960, 640),
@@ -91,8 +104,47 @@ def rel_file(from_dir: str, file_rel: str) -> str:
 
 
 def dir_for(locale: dict, page_id: str) -> str:
+    # 404.html is generated at the site root. It is not a locale route.
+    if page_id == "notfound":
+        return ""
     parts = [part for part in (locale["prefix"], ROUTE_PATH[page_id]) if part]
     return "/".join(parts)
+
+
+def whatsapp_digits(config: dict) -> str:
+    """Return digits for a real WhatsApp number, or "" when unset or a placeholder.
+
+    site.config.json key: whatsappE164. Empty, a word such as TODO / placeholder,
+    any value containing letters, fewer than 8 digits, more than 15 digits, or
+    all zeros is treated as not configured.
+    """
+    raw = str(config.get("whatsappE164") or "").strip()
+    if raw.lower() in WHATSAPP_PLACEHOLDERS:
+        return ""
+    if re.search(r"[A-Za-z]", raw):
+        return ""
+    digits = re.sub(r"\D", "", raw)
+    if not 8 <= len(digits) <= 15:
+        return ""
+    if set(digits) == {"0"}:
+        return ""
+    return digits
+
+
+def with_email(text: str) -> str:
+    link = f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a>'
+    return esc(text).replace("{email}", link)
+
+
+def whatsapp_slot(ui: dict, config: dict) -> str:
+    if not whatsapp_digits(config):
+        return ""
+    return (
+        '<div class="footer-actions" data-whatsapp-slot>'
+        f'<button type="button" class="linkish" data-whatsapp data-pending="{esc(ui["whatsapp_pending"])}">WhatsApp</button>'
+        '<p data-whatsapp-status role="status" hidden></p>'
+        "</div>"
+    )
 
 
 def public_path(locale: dict, page_id: str) -> str:
@@ -233,8 +285,12 @@ class Builder:
         home = self.href(locale, page_id, "home")
         locales = []
         for other in LOCALES:
-            href = rel_dir(dir_for(locale, page_id), dir_for(other, page_id))
-            current = ' aria-current="page"' if other["id"] == locale["id"] else ""
+            if page_id == "notfound":
+                href = rel_dir("", dir_for(other, "home"))
+                current = ""
+            else:
+                href = rel_dir(dir_for(locale, page_id), dir_for(other, page_id))
+                current = ' aria-current="page"' if other["id"] == locale["id"] else ""
             locales.append(
                 f'<li><a href="{esc(href)}" hreflang="{esc(other["html_lang"])}" '
                 f'lang="{esc(other["html_lang"])}"{current}>{esc(other["switch"])}</a></li>'
@@ -271,11 +327,8 @@ class Builder:
             f"{gloss}"
             f"<p><strong>{esc(ui['email_label'])}</strong><br>"
             f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a></p>'
-            '<div class="footer-actions">'
-            f'<button type="button" class="linkish" data-whatsapp data-pending="{esc(ui["whatsapp_pending"])}">WhatsApp</button>'
-            '<p data-whatsapp-status role="status" hidden></p>'
-            "</div>"
-            f'<nav class="footer-nav" aria-label="{esc(ui["footer_label"])}"><ul>'
+            + whatsapp_slot(ui, self.config)
+            + f'<nav class="footer-nav" aria-label="{esc(ui["footer_label"])}"><ul>'
             f'<li><a href="{esc(contact)}"{contact_current}>{esc(ui["crumb"]["contact"])}</a></li>'
             f'<li><a href="{esc(privacy)}"{privacy_current}>{esc(ui["privacy_label"])}</a></li>'
             "</ul></nav>"
@@ -284,8 +337,8 @@ class Builder:
         )
 
     def render_crumbs(self, locale: dict, ui: dict, page_id: str) -> str:
-        ids = CRUMBS[page_id]
-        if len(ids) < 2:
+        ids = CRUMBS.get(page_id)
+        if not ids or len(ids) < 2:
             return ""
         parts = []
         for index, crumb_id in enumerate(ids):
@@ -894,9 +947,8 @@ class Builder:
             + '<div class="page-grid">'
             f'<div class="form-panel">{form}</div>'
             f'<aside class="aside-card"><h2>{esc(page["aside_title"])}</h2>{aside}'
-            f'<p><button type="button" class="linkish" data-whatsapp data-pending="{esc(ui["whatsapp_pending"])}">WhatsApp</button></p>'
-            '<p data-whatsapp-status role="status" hidden></p>'
-            "</aside></div>"
+            + whatsapp_slot(ui, self.config)
+            + "</aside></div>"
         )
         return self.shell(locale, ui, "contact", page, inner)
 
@@ -904,18 +956,118 @@ class Builder:
         home = self.href(locale, "thanks", "home")
         contact = self.href(locale, "thanks", "contact")
         inner = (
-            '<div class="page-head">'
+            '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
-            f'<h1>{esc(page["h1"])}</h1></div>'
-            f'<p data-thanks-default>{esc(page["default_text"])}</p>'
-            f'<p data-thanks-preview hidden>{esc(page["preview_text"])}</p>'
-            f'<p data-thanks-sent hidden>{esc(page["sent_text"])}</p>'
+            f'<h1 data-thanks-heading data-sent-heading="{esc(page["h1_sent"])}" '
+            f'data-sent-title="{esc(page["title_sent"])}">{esc(page["h1"])}</h1></div>'
+            f'<p class="note" data-thanks-default>{with_email(page["default_text"])}</p>'
+            f'<p class="note" data-thanks-preview hidden>{with_email(page["preview_text"])}</p>'
+            f'<p data-thanks-sent hidden>{with_email(page["sent_text"])}</p>'
             '<div class="actions">'
-            f'<a class="btn btn-primary" href="{esc(home)}">{esc(page["next_home"])}</a>'
-            f'<a class="btn btn-ghost" href="{esc(contact)}">{esc(page["next_contact"])}</a>'
+            f'<a class="btn btn-amber" href="mailto:{esc(EMAIL)}">{esc(page["email_cta"])}</a>'
+            f'<a class="btn btn-teal" href="{esc(home)}">{esc(page["next_home"])}</a>'
+            f'<a class="btn btn-teal" href="{esc(contact)}">{esc(page["next_contact"])}</a>'
             "</div>"
         )
         return self.shell(locale, ui, "thanks", page, inner)
+
+    def render_not_found(self) -> str:
+        """GitHub Pages serves /404.html for unknown URLs and keeps the requested path.
+
+        In-site links stay relative. A <base> tag, written from pathPrefix, is in the
+        HTML before any of those URLs so the preload scanner resolves them from the
+        site root (or the project prefix) no matter how deep the missing path is.
+        """
+        locale = LOCALES[0]
+        ui = locale["ui"]
+        css = rel_file("", "assets/css/site.css")
+        icon = rel_file("", "assets/favicon.svg")
+        js_config = rel_file("", "assets/js/config.js")
+        js_site = rel_file("", "assets/js/site.js")
+        cards = []
+        titles = []
+        for loc in LOCALES:
+            block = loc["ui"]["not_found"]
+            home = rel_dir("", dir_for(loc, "home"))
+            contact = rel_dir("", dir_for(loc, "contact"))
+            attr = loc["html_lang"].lower()
+            titles.append(f'data-title-{esc(attr)}="{esc(block["h1"])}"')
+            cards.append(
+                f'<section class="info-card not-found-card" lang="{esc(loc["html_lang"])}" '
+                f'data-not-found-lang="{esc(loc["html_lang"])}">'
+                f'<h2>{esc(block["heading"])}</h2>'
+                f"<p>{esc(block['text'])}</p>"
+                '<div class="actions">'
+                f'<a class="btn btn-teal" href="{esc(home)}">{esc(block["home"])}</a>'
+                f'<a class="btn btn-amber" href="{esc(contact)}">{esc(block["contact"])}</a>'
+                "</div></section>"
+            )
+        h1 = ui["not_found"]["h1"]
+        title = "找不到頁面｜页面不存在｜Page not found｜FUNSTOCK"
+        description = "This address does not match a FUNSTOCK page. Go home or open the enquiry form. 這個網址沒有對應頁面。这个网址没有对应页面。"
+        # GitHub Pages keeps the missing URL, so document-relative links break at any depth.
+        # A base tag in the HTML (not injected later) is what the preload scanner honors.
+        # It follows pathPrefix, same as the canonical host setting. Empty prefix is "/".
+        prefix = self.config.get("pathPrefix") or ""
+        base_href = f"{prefix}/" if prefix else "/"
+        lang_script = (
+            "<script>\n"
+            "(function () {\n"
+            '  var parts = (location.pathname || "").split("/");\n'
+            '  var lang = "zh-Hant";\n'
+            "  for (var i = 0; i < parts.length; i++) {\n"
+            '    if (parts[i] === "zh-hans") lang = "zh-Hans";\n'
+            '    else if (parts[i] === "en") lang = "en";\n'
+            "  }\n"
+            "  document.documentElement.lang = lang;\n"
+            '  var heading = document.getElementById("not-found-title");\n'
+            "  if (heading) {\n"
+            '    var next = heading.getAttribute("data-title-" + lang.toLowerCase());\n'
+            "    if (next) heading.textContent = next;\n"
+            "  }\n"
+            '  var card = document.querySelector(\'[data-not-found-lang="\' + lang + \'"]\');\n'
+            "  if (card && card.parentNode) {\n"
+            "    card.parentNode.insertBefore(card, card.parentNode.firstChild);\n"
+            '    card.classList.add("is-current");\n'
+            "  }\n"
+            "})();\n"
+            "</script>\n"
+        )
+        return (
+            "<!DOCTYPE html>\n"
+            f'<html lang="{esc(locale["html_lang"])}">\n<head>\n'
+            '<meta charset="utf-8">\n'
+            f'<base href="{esc(base_href)}">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<meta name="color-scheme" content="light">\n'
+            '<meta name="robots" content="noindex">\n'
+            f"<title>{esc(title)}</title>\n"
+            f'<meta name="description" content="{esc(description)}">\n'
+            '<meta name="theme-color" content="#0B2545">\n'
+            '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">\n'
+            f'<link rel="icon" href="{esc(icon)}" type="image/svg+xml">\n'
+            f'<link rel="stylesheet" href="{esc(css)}">\n'
+            "<!-- Generated by scripts/build.py. GitHub Pages uses this file for unknown URLs. -->\n"
+            "<noscript><style>@media (max-width: 860px){.site-nav{display:block !important}.nav-btn{display:none !important}}</style></noscript>\n"
+            "</head>\n"
+            f'<body class="locale-zh-Hant page-notfound">\n'
+            f'<a class="skip" href="#content">{esc(ui["skip"])}</a>\n'
+            + self.render_header(locale, ui, "notfound")
+            + '<main id="content" tabindex="-1"><div class="wrap">'
+            + '<div class="page-hero">'
+            + '<p class="kicker">404</p>'
+            + f'<h1 id="not-found-title" {" ".join(titles)}>{esc(h1)}</h1>'
+            + "</div>"
+            + f'<div class="not-found-grid">{"".join(cards)}</div>'
+            + "</div></main>"
+            + self.render_footer(locale, ui, "notfound")
+            + f'<script src="{esc(js_config)}"></script>'
+            + f'<script src="{esc(js_site)}"></script>'
+            + lang_script
+            + "</body></html>\n"
+        )
 
     def privacy(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "privacy", "contact")
@@ -1055,10 +1207,19 @@ def self_test() -> None:
         raise SystemExit("Duplicate descriptions")
     if len(titles) != 30:
         raise SystemExit(f"Expected 30 pages, found {len(titles)}")
+    if whatsapp_digits({"whatsappE164": ""}) != "":
+        raise SystemExit("empty WhatsApp should stay hidden")
+    if whatsapp_digits({"whatsappE164": "TODO"}) != "":
+        raise SystemExit("placeholder WhatsApp should stay hidden")
+    if whatsapp_digits({"whatsappE164": "85290000000"}) != "85290000000":
+        raise SystemExit("real WhatsApp number should be kept")
 
 
-def guard_output(text: str, label: str) -> None:
-    if re.search(r'(?:href|src|action)="/', text):
+def guard_output(text: str, label: str, allow_base: bool = False) -> None:
+    checked = text
+    if allow_base:
+        checked = re.sub(r"<base href=\"(?:/|/[^\"]*/)\">", "", checked, count=1)
+    if re.search(r'(?:href|src|action)="/', checked):
         raise SystemExit(f"Root-absolute link in {label}")
     for token in FORBIDDEN:
         if token in text:
@@ -1079,13 +1240,16 @@ def main() -> None:
             guard_output(html_out, str(target.relative_to(ROOT)))
             target.write_text(html_out, encoding="utf-8")
             count += 1
+    not_found = builder.render_not_found()
+    guard_output(not_found, "404.html", allow_base=True)
+    (ROOT / "404.html").write_text(not_found, encoding="utf-8")
     write_config_js(config)
     guard_output((ROOT / "assets" / "js" / "config.js").read_text(encoding="utf-8"), "config.js")
     write_sitemap(config)
     write_robots(config)
     write_cname(config)
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"Wrote {count} pages, sitemap, robots, CNAME, and assets/js/config.js")
+    print(f"Wrote {count} pages, 404.html, sitemap, robots, CNAME, and assets/js/config.js")
 
 
 if __name__ == "__main__":
