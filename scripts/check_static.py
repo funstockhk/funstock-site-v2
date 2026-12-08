@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Static acceptance checks. No server and no network."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ADDRESS = "香港新界屯門新平街2號"
+EMAIL = "Funstockhk@gmail.com"
+EXPECTED = {
+    "": "zh-Hant",
+    "about": "zh-Hant",
+    "products/electronics": "zh-Hant",
+    "products/hardware": "zh-Hant",
+    "products/fpc": "zh-Hant",
+    "ecommerce": "zh-Hant",
+    "cases": "zh-Hant",
+    "contact": "zh-Hant",
+    "thanks": "zh-Hant",
+    "privacy": "zh-Hant",
+}
+LOCALES = [("", "zh-Hant"), ("zh-hans", "zh-Hans"), ("en", "en")]
+ROUTES = list(EXPECTED)
+MARKERS = {"zh-Hant": "請詢價確認", "zh-Hans": "请询价确认", "en": "Confirm via RFQ"}
+MEDIA = {"zh-Hant": "素材待客戶提供", "zh-Hans": "素材待客户提供", "en": "Content pending client"}
+PRODUCTS = {"products/electronics", "products/hardware", "products/fpc"}
+FORM_NAMES = [
+    "name",
+    "company",
+    "country",
+    "email",
+    "category",
+    "quantity_range",
+    "target_market",
+    "whatsapp",
+    "wechat",
+    "certifications",
+    "lead_time",
+    "notes",
+    "utm_source",
+    "landing_page",
+    "timestamp",
+    "website",
+]
+FORBIDDEN = (
+    "https://script.google.com",
+    "AIza",
+    "hooks.slack.com",
+    "ghp_",
+    "sk_live",
+    "xoxb-",
+    "BEGIN PRIVATE KEY",
+    "AKIA",
+)
+
+
+def page_paths():
+    found = []
+    for prefix, lang in LOCALES:
+        for route in ROUTES:
+            parts = [part for part in (prefix, route) if part]
+            folder = "/".join(parts)
+            path = ROOT / folder / "index.html" if folder else ROOT / "index.html"
+            public = "/" + folder + "/" if folder else "/"
+            found.append((public, path, lang, route))
+    return found
+
+
+class Parser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lang = ""
+        self.title_parts = []
+        self.in_title = False
+        self.metas = []
+        self.links = []
+        self.images = []
+        self.anchors = []
+        self.scripts = []
+        self.ids = []
+        self.h1 = 0
+        self.case_cards = 0
+        self.form_names = []
+        self.form_attrs = {}
+        self.in_form = False
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        if tag == "html":
+            self.lang = attr.get("lang", "")
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "meta":
+            self.metas.append(attr)
+        elif tag == "link":
+            self.links.append(attr)
+        elif tag == "img":
+            self.images.append(attr)
+        elif tag == "a":
+            self.anchors.append(attr.get("href", ""))
+        elif tag == "script" and attr.get("src"):
+            self.scripts.append(attr.get("src", ""))
+        elif tag == "h1":
+            self.h1 += 1
+        if "id" in attr:
+            self.ids.append(attr["id"])
+        classes = set((attr.get("class") or "").split())
+        if "case-card" in classes:
+            self.case_cards += 1
+        if tag == "form":
+            self.in_form = True
+            self.form_attrs = attr
+        if self.in_form and tag in {"input", "select", "textarea"} and attr.get("name"):
+            self.form_names.append(attr["name"])
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        elif tag == "form":
+            self.in_form = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
+        self.text.append(data)
+
+
+def meta_content(page: Parser, name=None, prop=None):
+    found = []
+    for item in page.metas:
+        if name and item.get("name") == name:
+            found.append(item.get("content", ""))
+        if prop and item.get("property") == prop:
+            found.append(item.get("content", ""))
+    return found
+
+
+def fail(errors, message):
+    errors.append(message)
+
+
+def main() -> int:
+    errors = []
+    pages = page_paths()
+    if len(pages) != 30:
+        fail(errors, f"expected 30 pages, found {len(pages)}")
+
+    parsed = {}
+    titles = {}
+    descriptions = {}
+    for public, path, lang, route in pages:
+        if not path.is_file():
+            fail(errors, f"missing file for {public}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for token in FORBIDDEN:
+            if token in text:
+                fail(errors, f"forbidden token in {public}")
+        if re.search(r'(?:href|src|action)="/', text):
+            fail(errors, f"root-absolute link in {public}")
+        parser = Parser()
+        parser.feed(text)
+        parsed[public] = (parser, lang, route, text)
+        title = "".join(parser.title_parts).strip()
+        desc = meta_content(parser, name="description")
+        if parser.lang != lang:
+            fail(errors, f"{public} lang={parser.lang!r} expected {lang}")
+        if not title:
+            fail(errors, f"{public} empty title")
+        elif title in titles:
+            fail(errors, f"duplicate title {title!r} on {public} and {titles[title]}")
+        else:
+            titles[public] = title
+            titles[title] = public
+        if len(desc) != 1 or not desc[0].strip():
+            fail(errors, f"{public} needs one non-empty description")
+        elif desc[0] in descriptions:
+            fail(errors, f"duplicate description on {public}")
+        else:
+            descriptions[desc[0]] = public
+        if parser.h1 != 1:
+            fail(errors, f"{public} has {parser.h1} h1 elements")
+        ogs = {
+            "og:title": meta_content(parser, prop="og:title"),
+            "og:description": meta_content(parser, prop="og:description"),
+            "og:image": meta_content(parser, prop="og:image"),
+        }
+        for key, values in ogs.items():
+            if len(values) != 1 or not values[0].strip():
+                fail(errors, f"{public} missing {key}")
+        if ogs["og:image"] and not ogs["og:image"][0].endswith("/assets/img/og-default.webp"):
+            fail(errors, f"{public} unexpected og:image")
+        canonical = [item.get("href", "") for item in parser.links if item.get("rel") == "canonical"]
+        if len(canonical) != 1 or not canonical[0].startswith("https://v2.funstock.org"):
+            fail(errors, f"{public} canonical {canonical}")
+        hreflang = {}
+        for item in parser.links:
+            if item.get("rel") == "alternate" and item.get("hreflang"):
+                hreflang[item["hreflang"]] = item.get("href", "")
+        if set(hreflang) != {"zh-Hant", "zh-Hans", "en", "x-default"}:
+            fail(errors, f"{public} hreflang set {sorted(hreflang)}")
+        if ADDRESS not in "".join(parser.text) or EMAIL not in "".join(parser.text):
+            fail(errors, f"{public} missing footer address or email")
+        for image in parser.images:
+            alt = image.get("alt", "")
+            src = image.get("src", "")
+            if not alt.strip():
+                fail(errors, f"{public} image missing alt: {src}")
+            if not src.endswith(".webp"):
+                fail(errors, f"{public} image is not webp: {src}")
+            if image.get("loading") != "lazy":
+                fail(errors, f"{public} image missing lazy: {src}")
+        if route in PRODUCTS and MARKERS[lang] not in text:
+            fail(errors, f"{public} missing confirm marker")
+        if route == "cases":
+            if parser.case_cards != 3:
+                fail(errors, f"{public} has {parser.case_cards} case cards")
+            if MEDIA[lang] not in text:
+                fail(errors, f"{public} missing media marker")
+        if route == "contact":
+            if set(parser.form_names) != set(FORM_NAMES) or len(parser.form_names) != len(FORM_NAMES):
+                fail(errors, f"{public} form names {parser.form_names}")
+            if "data-thanks" not in parser.form_attrs:
+                fail(errors, f"{public} form missing data-thanks")
+        elif parser.form_names:
+            fail(errors, f"{public} unexpected form")
+        dupes = {item for item in parser.ids if parser.ids.count(item) > 1}
+        if dupes:
+            fail(errors, f"{public} duplicate ids {sorted(dupes)}")
+
+    for public, (parser, lang, route, _text) in parsed.items():
+        hreflang = {
+            item["hreflang"]: item.get("href", "")
+            for item in parser.links
+            if item.get("rel") == "alternate" and item.get("hreflang")
+        }
+        canonical = [item.get("href", "") for item in parser.links if item.get("rel") == "canonical"][0]
+        expected = {}
+        for prefix, loc_lang in LOCALES:
+            parts = [part for part in (prefix, route) if part]
+            folder = "/".join(parts)
+            url = "https://v2.funstock.org/" + (folder + "/" if folder else "")
+            expected[loc_lang] = url
+        expected["x-default"] = expected["zh-Hant"]
+        if hreflang != expected:
+            fail(errors, f"{public} hreflang mismatch {hreflang} != {expected}")
+        if canonical != expected[lang]:
+            fail(errors, f"{public} canonical {canonical} != {expected[lang]}")
+
+    config_js = (ROOT / "assets" / "js" / "config.js").read_text(encoding="utf-8")
+    if 'formEndpoint": ""' not in config_js.replace(" ", "") and '"formEndpoint": ""' not in config_js:
+        fail(errors, "formEndpoint is not empty")
+    if "G-XXXXXXXXXX" not in config_js:
+        fail(errors, "GA placeholder missing")
+    if '"whatsappE164": ""' not in config_js:
+        fail(errors, "whatsapp number should stay empty")
+    site_config = json.loads((ROOT / "site.config.json").read_text(encoding="utf-8"))
+    if site_config.get("formEndpoint") not in ("", None):
+        fail(errors, "site.config.json formEndpoint is not empty")
+    if site_config.get("gaMeasurementId") != "G-XXXXXXXXXX":
+        fail(errors, "site.config.json GA id is not the placeholder")
+    cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
+    if cname != "v2.funstock.org":
+        fail(errors, f"CNAME is {cname!r}")
+    if not (ROOT / ".nojekyll").is_file():
+        fail(errors, "missing .nojekyll")
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    if "Sitemap: https://v2.funstock.org/sitemap.xml" not in robots:
+        fail(errors, "robots.txt sitemap missing")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
+    if len(locs) != 30:
+        fail(errors, f"sitemap has {len(locs)} urls")
+    if sitemap.count('hreflang="zh-Hant"') != 30 or sitemap.count('hreflang="x-default"') != 30:
+        fail(errors, "sitemap hreflang alternates incomplete")
+    for _public, path, _lang, _route in pages:
+        if path.is_file():
+            folder = path.parent
+            for match in re.findall(r'(?:href|src)="([^"]+)"', path.read_text(encoding="utf-8")):
+                if match.startswith(("mailto:", "#", "https:", "http:", "javascript:")):
+                    continue
+                target = (folder / match.split("#", 1)[0].split("?", 1)[0]).resolve()
+                if target.is_dir():
+                    target = target / "index.html"
+                if not target.is_file():
+                    fail(errors, f"broken relative target {match} from {path.relative_to(ROOT)}")
+
+    if errors:
+        print(f"FAIL {len(errors)}")
+        for item in errors:
+            print(" -", item)
+        return 1
+    print(f"PASS static checks: {len(parsed)} pages")
+    print(f"unique titles: {sum(1 for key in titles if str(key).startswith('/'))}")
+    print(f"unique descriptions: {len(descriptions)}")
+    print("hreflang, canonical, footer, images, form fields, sitemap, CNAME: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
