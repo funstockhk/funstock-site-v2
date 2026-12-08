@@ -19,7 +19,7 @@ def apply(locale, ui, pages):
 
 def _hant(ui, pages):
     _nav(ui, "合作方式")
-    ui["submit_note"] = "送出前可先看私隱說明。我們以書面回覆確認範圍，不在此頁承諾規格、認證、起訂量或交期。"
+    ui["submit_note"] = "送出前請閱讀私隱說明。我們以書面回覆確認範圍，不在此頁承諾規格、認證、起訂量或交期。"
     pages["thanks"]["preview_text"] = "欄位檢查已通過。若需要書面回覆，請同時寫信到 Funstockhk@gmail.com。收集了哪些欄位，見私隱說明。"
     pages["thanks"]["default_text"] = "如果你剛剛沒有完成表單，代表這次沒有留下詢價。需要聯絡請寫信到 Funstockhk@gmail.com。"
     home = pages["home"]
@@ -29,13 +29,13 @@ def _hant(ui, pages):
     home["audiences"] = [
         {"title": "海外買家找供應", "text": "要找消費電子、五金或配件，並希望尋源、驗貨和出口放在同一張桌子上。"},
         {"title": "品牌或工廠要開店", "text": "產品已有，想討論 Amazon、Shopee、TikTok 或品牌站，先把範圍說清楚。"},
-        {"title": "需要方案討論", "text": "FPC、結構或功能還未定，想先做技術討論，再決定是否打樣。"},
+        {"title": "需要方案討論", "text": "FPC、結構或功能還未定，先做技術討論，再決定是否打樣。"},
         {"title": "已有供應，要核對", "text": "供應商已找到，需要有人協助看樣、驗貨或安排出口單證。"},
     ]
     home["window_title"] = "為什麼放在香港"
     home["window"] = [
         "香港是物流和金融往來的窗口。詢價、樣品和單證可以在這裡用中文或英文對齊，再連到產地和目的地市場。",
-        "這只說明協調位置，不代表年限、客戶數量或回覆時長。那些數字不在本站列出。",
+        "年限、客戶數量與回覆時長不在本站列出。",
     ]
     home["trade_steps"] = [
         {"title": "尋源與打樣", "text": "先對上市場和貨，再看樣品與初步報價。", "you": "目標市場、品類、數量區間。", "us": "按條件找源頭並整理樣品意見。"},
@@ -55,17 +55,17 @@ def _hant(ui, pages):
         {"q": "代運營是否保證銷量？", "a": "不保證銷量、GMV 或排名。書面範圍只寫要做的工作。"},
         {"q": "店鋪歸誰？", "a": "店鋪主體歸客戶。我們按約定範圍操作，不把店鋪寫成自己的資產。"},
         {"q": "已有店鋪可以接手嗎？", "a": "可以討論。請說明平台、站點和目前卡在哪一步。"},
-        {"q": "FPC 是自有產線嗎？", "a": "本站把 FPC 寫成貿易與技術討論，不公布工廠能力數字，也不聲稱自有產線。"},
+        {"q": "FPC 是自有產線嗎？", "a": "FPC 以貿易與技術討論提供，不公布工廠能力數字，也不聲稱自有產線。"},
         {"q": "詢價最少要附什麼？", "a": "公司、品類、目標市場和數量區間。圖檔、認證要求和是否上架可以後補。"},
     ]
     home["detail_label"] = "詳細流程：你提供／我們做"
-    home["checklist_title"] = "詢價時建議附上"
+    home["checklist_title"] = "詢價資料"
     home["checklist"] = [
         "品類：消費電子、五金門鎖、FPC，或電商代運營。",
         "目標市場，以及貨或店要去哪個平台。",
         "數量區間；不確定就選「尚未確定」。",
         "已知的認證或測試要求；沒有就留空。",
-        "圖檔、規格或賣點。沒有檔案也可以先用文字描述。",
+        "圖檔、規格或賣點。沒有檔案時，可用文字描述。",
     ]
     about = pages["about"]
     about["paragraphs"] = [
@@ -98,16 +98,16 @@ def _hant(ui, pages):
     _ecom_hant(pages)
     pages["cases"].update({
         "title": "合作方式｜趣倉有限公司",
-        "description": "趣倉的合作方式分為貿易訂單、定制開發和店鋪代運營。真實客戶案例會在素材確認後再刊登，本頁沒有客戶名稱或成效數字。",
+        "description": "趣倉的合作方式分為貿易訂單、定制開發和店鋪代運營。客戶案例會在素材確認後再刊登。",
         "kicker": "How we work",
         "h1": "合作方式",
-        "lede": "這裡說明常見的項目類型，不是客戶案例。真實案例會在素材確認後再刊登。",
+        "lede": "合作分為貿易訂單、定制開發與店鋪代運營。真實案例會在素材確認後再刊登。",
         "types": [
             {"title": "貿易訂單", "text": "尋源、打樣、驗貨、出口單證和交付。規格與價格在報價裡寫明。"},
             {"title": "定制開發", "text": "消費電子、五金或 FPC 的方案討論。先確認要改的結構或功能，再決定打樣。"},
             {"title": "店鋪代運營", "text": "按套餐或書面範圍做開店、頁面和約定內的廣告或內容。不保證銷量。"},
         ],
-        "note": "客戶名稱、項目結果和銷售數字都不在本頁。素材確認後才會另開案例。",
+        "note": "客戶名稱、項目結果與銷售數字，會在素材確認後才刊登。",
         "cta": "按這種方式開始詢價",
     })
     pages["contact"]["prep_title"] = "詢價時建議附上"
@@ -130,11 +130,11 @@ def _product_hant(pages):
         "如果你要買穿戴、配件或音頻產品，可以把用途、市場和數量區間寫在同一封詢價裡。",
         "結構、功能或包裝若要改，先說要改哪一點。是否打樣，等書面確認後再定。",
     ]
-    pages["electronics"]["highlights_title"] = "可以分開討論的子類"
+    pages["electronics"]["highlights_title"] = "品類"
     pages["electronics"]["highlights"] = [
-        {"title": "智能穿戴", "text": "手環、耳機等隨身設備。可討論結構、功能和包裝，不在此列型號。"},
+        {"title": "智能穿戴", "text": "手環、耳機等隨身設備。結構、功能與包裝按項目確認，本頁不列型號。"},
         {"title": "數碼配件", "text": "充電、連接和手機周邊。接口和包裝要求請寫進詢價。"},
-        {"title": "音頻", "text": "耳機與音頻成品。外觀和包裝可以一併說明。"},
+        {"title": "音頻", "text": "耳機與音頻成品，含外觀與包裝。"},
         {"title": "上架", "text": "若同時要開店，請註明平台。代運營是否包含廣告，看書面範圍。"},
     ]
     pages["electronics"]["flow_title"] = "貿易採購路徑"
@@ -154,7 +154,7 @@ def _product_hant(pages):
         "五金和門鎖通常要看應用場景和圖紙。把場景、材質和表面要求寫進詢價，比只寫品名清楚。",
         "按圖討論時，測試要求一併寫上。沒有寫的標準，不會被當成已經承諾。",
     ]
-    pages["hardware"]["highlights_title"] = "可以分開討論的子類"
+    pages["hardware"]["highlights_title"] = "品類"
     pages["hardware"]["highlights"] = [
         {"title": "精密五金與緊固件", "text": "配件和小型結構件。圖號或草圖請附上。"},
         {"title": "合金構件", "text": "按圖討論的金屬件。材質和表面處理寫在詢價裡。"},
@@ -175,19 +175,19 @@ def _product_hant(pages):
     pages["hardware"]["checklist_title"] = "五金詢價清單"
     pages["hardware"]["checklist"] = ["應用場景", "圖紙或圖號", "材質與表面", "測試要求", "數量區間", "是否含電子或軟件"]
     pages["fpc"]["paragraphs"] = [
-        "FPC 在這裡是貿易和技術討論：你提供圖檔或用途，我們一起看單面、雙面或多層是否對得上項目。",
-        "本站不公布層數上限、線寬或工廠窗口，也不把這條線寫成自有產線。",
+        "FPC 提供貿易與技術討論：你提供圖檔或用途，我們一起看單面、雙面或多層是否對得上項目。",
+        "不公布層數上限、線寬或工廠窗口，也不聲稱自有產線。",
     ]
     pages["fpc"]["flow_title"] = "工程討論路徑"
     pages["fpc"]["flow_kicker"] = "圖檔 → 技術討論 → 確認 → 報價 → 打樣 → 量產討論"
     pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "圖檔", "text": "從 Gerber、疊構，或至少層數與用途開始。沒有檔案也可以先用文字描述。"},
+        {"title": "圖檔", "text": "從 Gerber、疊構，或層數與用途開始。沒有檔案時，可用文字描述。"},
         {"title": "技術討論", "text": "一起看彎折、補強，以及要不要配整機或五金。這是貿易與技術服務，不是自有產線窗口。"},
-        {"title": "確認資料", "text": "缺的檔案列出來。缺口不算已經確認，也不填層數上限或線寬。"},
+        {"title": "確認資料", "text": "缺的檔案會列出。未確認的項目不視為已確認，頁面不列層數上限或線寬。"},
         {"title": "報價", "text": "範圍和價格以書面為準。不寫認證、起訂量或交期。"},
         {"title": "打樣", "text": "書面同意後才安排樣品。"},
-        {"title": "量產討論", "text": "量產條件另在訂單裡談，不在本頁預填。"},
+        {"title": "量產討論", "text": "量產條件在訂單中確認。"},
     ]
     pages["fpc"]["checklist_title"] = "FPC 詢價資料"
     pages["fpc"]["checklist"] = ["單面、雙面或多層", "Gerber 或圖紙", "疊構與材料（如有）", "用途與彎折", "數量和現在是樣品還是量產", "要附的檢測文件", "是否與整機或五金一起評估"]
@@ -197,10 +197,10 @@ def _ecom_hant(pages):
     page = pages["ecommerce"]
     page["paragraphs"] = [
         "代運營可以只做開店和頁面，也可以把選品、廣告和內容寫進同一個範圍。沒寫進報價的工作，不算包含。",
-        "下面三檔套餐沿用公開站的服務內容，用來對齊範圍。它們不保證銷量、GMV 或排名。",
+        "以下三檔套餐列出服務內容，方便對照。它們不保證銷量、GMV 或排名。",
     ]
     page["platforms"] = [
-        {"title": "Amazon", "text": "適合把北美、歐洲或日本站點放進同一份範圍。", "points": ["開店與品牌備案", "Listing 與關鍵詞", "FBA 銜接", "站內廣告（若範圍包含）"]},
+        {"title": "Amazon", "text": "北美、歐洲或日本站點的開店、上架與站內廣告。", "points": ["開店與品牌備案", "Listing 與關鍵詞", "FBA 銜接", "站內廣告（若範圍包含）"]},
         {"title": "Shopee", "text": "東南亞與台灣的店鋪工作。", "points": ["店鋪裝修", "選品", "活動節奏", "物流銜接"]},
         {"title": "TikTok Shop", "text": "短視頻和直播要單獨寫進範圍。", "points": ["短視頻內容", "直播間安排", "海外內容合作", "不含直播時不會跟播"]},
         {"title": "品牌獨立站", "text": "Shopify 一類品牌站。", "points": ["建站", "基礎頁面", "搜尋與社交廣告（若範圍包含）", "頁面優化"]},
@@ -215,7 +215,7 @@ def _ecom_hant(pages):
     ]
     page["start_title"] = "如何開始"
     page["start"] = [
-        {"title": "說明平台", "text": "新店或已有店，以及站點。"},
+        {"title": "平台與站點", "text": "新店或已有店，以及站點。"},
         {"title": "選範圍", "text": "對照三檔套餐，或寫下要增刪的項目。"},
         {"title": "書面確認", "text": "報價列出包含與不包含。不寫銷售承諾。"},
         {"title": "開工", "text": "權限和素材齊了再做頁面、廣告或內容。"},
@@ -237,7 +237,7 @@ def _ecom_hant(pages):
 def _hans(ui, pages):
     _hant(ui, pages)
     _nav(ui, "合作方式")
-    ui["submit_note"] = "提交前可以先看隐私说明。我们以书面回复确认范围，不在此页承诺规格、认证、起订量或交期。"
+    ui["submit_note"] = "提交前请阅读隐私说明。我们以书面回复确认范围，不在此页承诺规格、认证、起订量或交期。"
     pages["thanks"]["preview_text"] = "字段检查已通过。如需书面回复，请同时写邮件到 Funstockhk@gmail.com。收集了哪些字段，见隐私说明。"
     pages["thanks"]["default_text"] = "如果你刚刚没有完成表单，代表这次没有留下询价。需要联系请写邮件到 Funstockhk@gmail.com。"
     # Convert the newly written Traditional blocks with a dedicated simplified overlay
@@ -250,13 +250,13 @@ def _hans_overlay(pages):
     home["audiences"] = [
         {"title": "海外买家找供应", "text": "要找消费电子、五金或配件，并希望寻源、验货和出口放在同一张桌子上。"},
         {"title": "品牌或工厂要开店", "text": "产品已有，想讨论 Amazon、Shopee、TikTok 或品牌站，先把范围说清楚。"},
-        {"title": "需要方案讨论", "text": "FPC、结构或功能还未定，想先做技术讨论，再决定是否打样。"},
+        {"title": "需要方案讨论", "text": "FPC、结构或功能还未定，先做技术讨论，再决定是否打样。"},
         {"title": "已有供应，要核对", "text": "供应商已找到，需要有人协助看样、验货或安排出口单证。"},
     ]
     home["window_title"] = "为什么放在香港"
     home["window"] = [
         "香港是物流和金融往来的窗口。询价、样品和单证可以在这里用中文或英文对齐，再连到产地和目的地市场。",
-        "这只说明协调位置，不代表年限、客户数量或回复时长。那些数字不在本站列出。",
+        "年限、客户数量与回复时长不在本站列出。",
     ]
     home["you_label"] = "你提供"
     home["us_label"] = "我们做"
@@ -278,12 +278,12 @@ def _hans_overlay(pages):
         {"q": "代运营是否保证销量？", "a": "不保证销量、GMV 或排名。书面范围只写要做的工作。"},
         {"q": "店铺归谁？", "a": "店铺主体归客户。我们按约定范围操作，不把店铺写成自己的资产。"},
         {"q": "已有店铺可以接手吗？", "a": "可以讨论。请说明平台、站点和目前卡在哪一步。"},
-        {"q": "FPC 是自有产线吗？", "a": "本站把 FPC 写成贸易与技术讨论，不公布工厂能力数字，也不声称自有产线。"},
+        {"q": "FPC 是自有产线吗？", "a": "FPC 以贸易与技术讨论提供，不公布工厂能力数字，也不声称自有产线。"},
         {"q": "询价最少要附什么？", "a": "公司、品类、目标市场和数量区间。图档、认证要求和是否上架可以后补。"},
     ]
     home["detail_label"] = "详细流程：你提供／我们做"
-    home["checklist_title"] = "询价时建议附上"
-    home["checklist"] = ["品类：消费电子、五金门锁、FPC，或电商代运营。", "目标市场，以及货或店要去哪个平台。", "数量区间；不确定就选「尚未确定」。", "已知的认证或测试要求；没有就留空。", "图档、规格或卖点。没有档案也可以先用文字描述。"]
+    home["checklist_title"] = "询价资料"
+    home["checklist"] = ["品类：消费电子、五金门锁、FPC，或电商代运营。", "目标市场，以及货或店要去哪个平台。", "数量区间；不确定就选「尚未确定」。", "已知的认证或测试要求；没有就留空。", "图档、规格或卖点。没有档案时，可用文字描述。"]
     about = pages["about"]
     about["paragraphs"] = [
         "趣仓有限公司（FUNSTOCK LIMITED）在香港做跨境贸易协调和技术服务。办公室在屯门工业中心。",
@@ -315,11 +315,11 @@ def _hans_overlay(pages):
         "如果你要买穿戴、配件或音频产品，可以把用途、市场和数量区间写在同一封询价里。",
         "结构、功能或包装若要改，先说要改哪一点。是否打样，等书面确认后再定。",
     ]
-    pages["electronics"]["highlights_title"] = "可以分开讨论的子类"
+    pages["electronics"]["highlights_title"] = "产品类别"
     pages["electronics"]["highlights"] = [
-        {"title": "智能穿戴", "text": "手环、耳机等随身设备。可讨论结构、功能和包装，不在此列型号。"},
+        {"title": "智能穿戴", "text": "手环、耳机等随身设备。结构、功能与包装按项目确认，本页不列型号。"},
         {"title": "数码配件", "text": "充电、连接和手机周边。接口和包装要求请写进询价。"},
-        {"title": "音频", "text": "耳机与音频成品。外观和包装可以一并说明。"},
+        {"title": "音频", "text": "耳机与音频成品，含外观与包装。"},
         {"title": "上架", "text": "若同时要开店，请注明平台。代运营是否包含广告，看书面范围。"},
     ]
     pages["electronics"]["flow_title"] = "贸易采购路径"
@@ -339,7 +339,7 @@ def _hans_overlay(pages):
         "五金和门锁通常要看应用场景和图纸。把场景、材质和表面要求写进询价，比只写品名清楚。",
         "按图讨论时，测试要求一并写上。没有写的标准，不会被当成已经承诺。",
     ]
-    pages["hardware"]["highlights_title"] = "可以分开讨论的子类"
+    pages["hardware"]["highlights_title"] = "产品类别"
     pages["hardware"]["highlights"] = [
         {"title": "精密五金与紧固件", "text": "配件和小型结构件。图号或草图请附上。"},
         {"title": "合金构件", "text": "按图讨论的金属件。材质和表面处理写在询价里。"},
@@ -360,29 +360,29 @@ def _hans_overlay(pages):
     pages["hardware"]["checklist_title"] = "五金询价清单"
     pages["hardware"]["checklist"] = ["应用场景", "图纸或图号", "材质与表面", "测试要求", "数量区间", "是否含电子或软件"]
     pages["fpc"]["paragraphs"] = [
-        "FPC 在这里是贸易和技术讨论：你提供图档或用途，我们一起看单面、双面或多层是否对得上项目。",
-        "本站不公布层数上限、线宽或工厂窗口，也不把这条线写成自有产线。",
+        "FPC 提供贸易与技术讨论：你提供图档或用途，我们一起看单面、双面或多层是否对得上项目。",
+        "不公布层数上限、线宽或工厂窗口，也不声称自有产线。",
     ]
     pages["fpc"]["flow_title"] = "工程讨论路径"
     pages["fpc"]["flow_kicker"] = "图档 → 技术讨论 → 确认 → 报价 → 打样 → 量产讨论"
     pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "图档", "text": "从 Gerber、叠构，或至少层数与用途开始。没有档案也可以先用文字描述。"},
+        {"title": "图档", "text": "从 Gerber、叠构，或层数与用途开始。没有档案时，可用文字描述。"},
         {"title": "技术讨论", "text": "一起看弯折、补强，以及要不要配整机或五金。这是贸易与技术服务，不是自有产线窗口。"},
-        {"title": "确认资料", "text": "缺的档案列出来。缺口不算已经确认，也不填层数上限或线宽。"},
+        {"title": "确认资料", "text": "缺的档案会列出。未确认的项目不视为已确认，页面不列层数上限或线宽。"},
         {"title": "报价", "text": "范围和价格以书面为准。不写认证、起订量或交期。"},
         {"title": "打样", "text": "书面同意后才安排样品。"},
-        {"title": "量产讨论", "text": "量产条件另在订单里谈，不在本页预填。"},
+        {"title": "量产讨论", "text": "量产条件在订单中确认。"},
     ]
     pages["fpc"]["checklist_title"] = "FPC 询价资料"
     pages["fpc"]["checklist"] = ["单面、双面或多层", "Gerber 或图纸", "叠构与材料（如有）", "用途与弯折", "数量和现在是样品还是量产", "要附的检测文件", "是否与整机或五金一起评估"]
     page = pages["ecommerce"]
     page["paragraphs"] = [
         "代运营可以只做开店和页面，也可以把选品、广告和内容写进同一个范围。没写进报价的工作，不算包含。",
-        "下面三档套餐沿用公开站的服务内容，用来对齐范围。它们不保证销量、GMV 或排名。",
+        "以下三档套餐列出服务内容，方便对照。它们不保证销量、GMV 或排名。",
     ]
     page["platforms"] = [
-        {"title": "Amazon", "text": "适合把北美、欧洲或日本站点放进同一份范围。", "points": ["开店与品牌备案", "Listing 与关键词", "FBA 衔接", "站内广告（若范围包含）"]},
+        {"title": "Amazon", "text": "北美、欧洲或日本站点的开店、上架与站内广告。", "points": ["开店与品牌备案", "Listing 与关键词", "FBA 衔接", "站内广告（若范围包含）"]},
         {"title": "Shopee", "text": "东南亚与台湾的店铺工作。", "points": ["店铺装修", "选品", "活动节奏", "物流衔接"]},
         {"title": "TikTok Shop", "text": "短视频和直播要单独写进范围。", "points": ["短视频内容", "直播间安排", "海外内容合作", "不含直播时不会跟播"]},
         {"title": "品牌独立站", "text": "Shopify 一类品牌站。", "points": ["建站", "基础页面", "搜索与社交广告（若范围包含）", "页面优化"]},
@@ -397,7 +397,7 @@ def _hans_overlay(pages):
     ]
     page["start_title"] = "如何开始"
     page["start"] = [
-        {"title": "说明平台", "text": "新店或已有店，以及站点。"},
+        {"title": "平台与站点", "text": "新店或已有店，以及站点。"},
         {"title": "选范围", "text": "对照三档套餐，或写下要增删的项目。"},
         {"title": "书面确认", "text": "报价列出包含与不包含。不写销售承诺。"},
         {"title": "开工", "text": "权限和素材齐了再做页面、广告或内容。"},
@@ -416,15 +416,15 @@ def _hans_overlay(pages):
     page["cta"] = "咨询方案范围"
     pages["cases"].update({
         "title": "合作方式｜趣仓有限公司",
-        "description": "趣仓的合作方式分为贸易订单、定制开发和店铺代运营。真实客户案例会在素材确认后再刊登，本页没有客户名称或成效数字。",
+        "description": "趣仓的合作方式分为贸易订单、定制开发和店铺代运营。客户案例会在素材确认后再刊登。",
         "h1": "合作方式",
-        "lede": "这里说明常见的项目类型，不是客户案例。真实案例会在素材确认后再刊登。",
+        "lede": "合作分为贸易订单、定制开发与店铺代运营。真实案例会在素材确认后再刊登。",
         "types": [
             {"title": "贸易订单", "text": "寻源、打样、验货、出口单证和交付。规格与价格在报价里写明。"},
             {"title": "定制开发", "text": "消费电子、五金或 FPC 的方案讨论。先确认要改的结构或功能，再决定打样。"},
             {"title": "店铺代运营", "text": "按套餐或书面范围做开店、页面和约定内的广告或内容。不保证销量。"},
         ],
-        "note": "客户名称、项目结果和销售数字都不在本页。素材确认后才会另开案例。",
+        "note": "客户名称、项目结果与销售数字，会在素材确认后才刊登。",
         "cta": "按这种方式开始询价",
     })
     pages["contact"]["prep_title"] = "询价时建议附上"
@@ -454,13 +454,13 @@ def _en(ui, pages):
     home["audiences"] = [
         {"title": "Buyers looking for supply", "text": "You need electronics, hardware, or parts, and want sourcing, inspection, and export on one desk."},
         {"title": "Brands ready for a store", "text": "The product exists. You want Amazon, Shopee, TikTok, or a brand site, with the scope written down first."},
-        {"title": "A scheme still open", "text": "FPC, structure, or function is not fixed. You want a technical discussion before any sample."},
+        {"title": "Technical discussion", "text": "FPC, structure, or function is not fixed. A technical discussion comes before any sample."},
         {"title": "Supply found, check needed", "text": "A supplier is already chosen. You want help reviewing samples, inspection, or export documents."},
     ]
     home["window_title"] = "Why Hong Kong"
     home["window"] = [
         "Hong Kong is a logistics and finance window. Enquiries, samples, and documents can be aligned here in Chinese or English, then linked to the factory and the destination.",
-        "That describes the location only. Years in business, client counts, and response times are not listed on this site.",
+        "Years in business, client counts, and response times are not listed on this site.",
     ]
     home["trade_steps"] = [
         {"title": "Source and sample", "text": "Match the goods to the market, then review samples and a first quote.", "you": "Market, category, and a quantity band.", "us": "Look for a source and comment on samples."},
@@ -480,11 +480,11 @@ def _en(ui, pages):
         {"q": "Do store operations guarantee sales?", "a": "No sales, GMV, or ranking guarantee. The written scope lists the work only."},
         {"q": "Who owns the store?", "a": "You do. We work inside the agreed scope and do not treat the store as ours."},
         {"q": "Can you take an existing store?", "a": "Yes, we can discuss it. Name the platform, the site, and where it is stuck."},
-        {"q": "Is FPC your own factory line?", "a": "Here FPC is a trade and technical discussion. We do not publish factory capability numbers or claim an owned line."},
+        {"q": "Is FPC your own factory line?", "a": "FPC is offered as trade and technical discussion. We do not publish factory capability numbers or claim an owned line."},
         {"q": "What is the minimum to send?", "a": "Company, category, target market, and a quantity band. Drawings and certification notes can follow."},
     ]
     home["detail_label"] = "Step detail: you provide / we do"
-    home["checklist_title"] = "Useful to attach"
+    home["checklist_title"] = "Enquiry details"
     home["checklist"] = [
         "Category: electronics, hardware and locks, FPC, or store operations.",
         "Target market, and the platform if a store is involved.",
@@ -495,8 +495,8 @@ def _en(ui, pages):
     about = pages["about"]
     about["paragraphs"] = [
         "FUNSTOCK LIMITED (趣倉有限公司) coordinates cross-border trade and technical work from Hong Kong. The office is in Tuen Mun Industrial Centre.",
-        "Work starts with an enquiry, then a confirmed brief, then a written quote, and only then execution and delivery. Anything absent from the quote is not included.",
-        "That covers overseas buyers looking for supply, brands or factories opening stores, and teams that still need an FPC or hardware discussion.",
+        "Work starts with an enquiry, then confirmed requirements, then a written quote, and only then execution and delivery. Anything absent from the quote is not included.",
+        "That covers overseas buyers looking for supply, brands or factories opening stores, and teams that need an FPC or hardware discussion.",
     ]
     about["lines_title"] = "Four lines of work"
     about["lines"] = [
@@ -508,7 +508,7 @@ def _en(ui, pages):
     about["collab_title"] = "How a job moves"
     about["collab"] = [
         {"title": "Enquiry", "text": "Company, category, market, and a quantity band."},
-        {"title": "Confirm the brief", "text": "Missing specifications, certificates, or files are listed in the reply."},
+        {"title": "Confirm the request", "text": "Missing specifications, certificates, or files are listed in the reply."},
         {"title": "Quote", "text": "Scope, price, and exclusions are in writing."},
         {"title": "Execute", "text": "Only the sourcing, development, inspection, or store work named in the quote."},
         {"title": "Deliver", "text": "Goods to the agreed place, or store work to the agreed checkpoint."},
@@ -523,11 +523,11 @@ def _en(ui, pages):
         "If you are buying wearables, accessories, or audio, put the job, the market, and a quantity band in one enquiry.",
         "If structure, function, or packaging must change, say which point changes. A sample waits for written confirmation.",
     ]
-    pages["electronics"]["highlights_title"] = "Subcategories"
+    pages["electronics"]["highlights_title"] = "Product categories"
     pages["electronics"]["highlights"] = [
-        {"title": "Wearables", "text": "Bands, earbuds, and similar devices. Structure, function, and packaging can be discussed. No model list here."},
+        {"title": "Wearables", "text": "Bands, earbuds, and similar devices. Structure, function, and packaging are confirmed with the project. This page does not list models."},
         {"title": "Accessories", "text": "Charging, connectivity, and phone peripherals. Put interface and packaging notes in the enquiry."},
-        {"title": "Audio", "text": "Headphones and finished audio. Appearance and packaging can be included."},
+        {"title": "Audio", "text": "Headphones and finished audio, including appearance and packaging."},
         {"title": "Listings", "text": "If a store is part of the job, name the platform. Ads are included only when the written scope says so."},
     ]
     pages["electronics"]["flow_title"] = "Trade procurement path"
@@ -547,7 +547,7 @@ def _en(ui, pages):
         "Hardware and locks usually depend on the application and the drawing. Put the scene, material, and finish in the enquiry.",
         "If you are working from a drawing, add the test requirements. A standard that is not written down is not a promise.",
     ]
-    pages["hardware"]["highlights_title"] = "Subcategories"
+    pages["hardware"]["highlights_title"] = "Product categories"
     pages["hardware"]["highlights"] = [
         {"title": "Precision hardware", "text": "Parts and small structures. Attach a drawing number or a sketch."},
         {"title": "Alloy parts", "text": "Metal parts discussed against a drawing. Material and finish go in the enquiry."},
@@ -568,29 +568,29 @@ def _en(ui, pages):
     pages["hardware"]["checklist_title"] = "Hardware enquiry list"
     pages["hardware"]["checklist"] = ["Application", "Drawing or drawing number", "Material and finish", "Test requirements", "Quantity band", "Whether electronics or software are included"]
     pages["fpc"]["paragraphs"] = [
-        "FPC here is a trade and technical discussion. You send artwork or the job, and we look at whether single-sided, double-sided, or multilayer fits.",
-        "This site does not publish layer limits, trace rules, or a factory window, and it does not claim an owned production line.",
+        "FPC is a trade and technical discussion. You send artwork or the job, and we look at whether single-sided, double-sided, or multilayer fits.",
+        "Layer limits, trace widths, and factory windows are not stated here, and this line is not an owned production line.",
     ]
     pages["fpc"]["flow_title"] = "Engineering discussion path"
     pages["fpc"]["flow_kicker"] = "Files → technical discussion → confirm → quote → sample → volume discussion"
     pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "Files", "text": "Start from Gerber, a stack-up, or at least the layer count and the job. A written description is enough to open the discussion."},
+        {"title": "Files", "text": "Start from Gerber, a stack-up, or the layer count and the job. A written description is enough to start."},
         {"title": "Technical discussion", "text": "Review bend, stiffener, and whether the circuit must fit an assembly or hardware. This is a trade and technical service, not an owned factory window."},
-        {"title": "Confirm the file set", "text": "Missing files are listed. A gap is not treated as confirmed, and no layer limit or trace width is filled in."},
+        {"title": "Confirm the file set", "text": "Missing files are listed. A gap is not treated as confirmed. Layer limits and trace widths are not stated here."},
         {"title": "Quote", "text": "Scope and price are in writing. Certifications, MOQ, and lead time are not stated here."},
         {"title": "Sample", "text": "A sample is arranged only after written agreement."},
-        {"title": "Volume discussion", "text": "Volume terms are discussed on the order. They are not prefilled on this page."},
+        {"title": "Volume discussion", "text": "Volume terms are confirmed on the order."},
     ]
     pages["fpc"]["checklist_title"] = "FPC enquiry files"
     pages["fpc"]["checklist"] = ["Single-sided, double-sided, or multilayer", "Gerber or a drawing", "Stack-up and materials, if you have them", "Use and bend", "Quantity and whether this is a sample or production", "Test documents you need attached", "Whether the board is reviewed with the full product"]
     page = pages["ecommerce"]
     page["paragraphs"] = [
         "Operations can stop at opening a store and publishing pages, or include selection, ads, and content in one scope. Work that is not in the quote is not included.",
-        "The three packages below follow the public service list so the scope is easy to compare. They do not guarantee sales, GMV, or rank.",
+        "The three packages below list the work so the scope is easy to compare. They do not guarantee sales, GMV, or rank.",
     ]
     page["platforms"] = [
-        {"title": "Amazon", "text": "North America, Europe, or Japan can sit in one scope.", "points": ["Store opening and brand filing", "Listings and keywords", "FBA handoff", "On-site ads, if the scope includes them"]},
+        {"title": "Amazon", "text": "Store setup, listings, and on-site ads for North America, Europe, or Japan.", "points": ["Store opening and brand filing", "Listings and keywords", "FBA handoff", "On-site ads, if the scope includes them"]},
         {"title": "Shopee", "text": "Store work for Southeast Asia and Taiwan.", "points": ["Store design", "Selection", "Campaign rhythm", "Logistics handoff"]},
         {"title": "TikTok Shop", "text": "Short video and live selling are written into the scope on their own.", "points": ["Short-video content", "Live-room setup", "Overseas content partners", "No live follow-through unless it is included"]},
         {"title": "Brand sites", "text": "Shopify-style brand sites.", "points": ["Site setup", "Basic pages", "Search and social ads, if included", "Page updates"]},
@@ -600,12 +600,12 @@ def _en(ui, pages):
     page["packages_title"] = "Three scopes"
     page["packages"] = [
         {"title": "Store setup", "fit": "You have a product and want the store and the first listings done.", "price": "Quoted for the job", "items": ["Shopify or another brand site", "Basic interface styling", "20 products listed with detail pages", "Does not include ads or traffic", "Does not include creator outreach or live selling"]},
-        {"title": "Full operations", "flag": "Most discussed", "featured": True, "fit": "You want the agreed scope followed by a team.", "price": "Monthly service fee", "items": ["Everything in store setup", "Selection and competitor review", "On-site PPC handled for you", "A monthly data review", "One operations manager"]},
+        {"title": "Full operations", "flag": "Most popular", "featured": True, "fit": "You want the agreed scope followed by a team.", "price": "Monthly service fee", "items": ["Everything in store setup", "Selection and competitor review", "On-site PPC handled for you", "A monthly data review", "One operations manager"]},
         {"title": "Brand export, custom", "fit": "You already have supply and want a global DTC scope.", "price": "Custom scope", "items": ["Everything in full operations", "An overseas creator roster", "TikTok and Instagram content", "An overseas live room, set up and followed"]},
     ]
     page["start_title"] = "How to start"
     page["start"] = [
-        {"title": "Name the platform", "text": "A new store or an existing one, and the site."},
+        {"title": "Platform and site", "text": "A new store or an existing one, and the site."},
         {"title": "Pick the scope", "text": "Use one of the three packages, or list what to add or remove."},
         {"title": "Confirm in writing", "text": "The quote lists inclusions and exclusions. It does not promise sales."},
         {"title": "Start", "text": "Pages, ads, or content begin once access and assets are in place."},
@@ -624,16 +624,16 @@ def _en(ui, pages):
     page["cta"] = "Ask about the scope"
     pages["cases"].update({
         "title": "How we work | FUNSTOCK LIMITED",
-        "description": "FUNSTOCK groups work into trade orders, custom development, and store operations. Named client stories are published only after the material is confirmed. This page has no client names or results.",
+        "description": "FUNSTOCK groups work into trade orders, custom development, and store operations. Client stories are published only after the material is confirmed.",
         "kicker": "How we work",
         "h1": "How we work",
-        "lede": "These are types of project, not client stories. Real cases are published only after the material is confirmed.",
+        "lede": "Work is grouped into trade orders, custom development, and store operations. Client stories are published after the material is confirmed.",
         "types": [
             {"title": "Trade orders", "text": "Sourcing, samples, inspection, export documents, and delivery. Specification and price are in the quote."},
             {"title": "Custom development", "text": "A scheme discussion for electronics, hardware, or FPC. The change is confirmed before any sample."},
             {"title": "Store operations", "text": "Setup, pages, and the ads or content named in a package or a written scope. Sales are not guaranteed."},
         ],
-        "note": "Client names, project results, and sales figures are not on this page. A case section opens only after material is confirmed.",
+        "note": "Client names, project results, and sales figures are published only after the material is confirmed.",
         "cta": "Start an enquiry on these terms",
     })
     pages["contact"]["prep_title"] = "What to attach"
