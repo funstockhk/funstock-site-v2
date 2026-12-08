@@ -264,7 +264,7 @@ class Builder:
             f'<img class="footer-logo" src="{esc(logo)}" alt="FUNSTOCK LIMITED" width="187" height="64" loading="lazy">'
             f"<p>{esc(ui['footer_blurb'])}</p>"
             "</div><div>"
-            f"<p><strong>{esc(ui['address_label'])}</strong><br>{esc(ADDRESS)}</p>"
+            f"<p><strong>{esc(ui['address_label'])}</strong><br>{esc(ui.get('address_line') or ADDRESS)}</p>"
             f"{gloss}"
             f"<p><strong>{esc(ui['email_label'])}</strong><br>"
             f'<a href="mailto:{esc(EMAIL)}">{esc(EMAIL)}</a></p>'
@@ -402,8 +402,8 @@ class Builder:
                     "email": EMAIL,
                     "address": {
                         "@type": "PostalAddress",
-                        "streetAddress": ADDRESS,
-                        "addressLocality": "屯門",
+                        "streetAddress": ui.get("address_line") or ADDRESS,
+                        "addressLocality": ui.get("address_locality") or "屯門",
                         "addressRegion": "新界",
                         "addressCountry": "HK",
                     },
@@ -484,7 +484,7 @@ class Builder:
         video = self.file_href(locale, "home", "assets/video/funstock-intro.mp4")
         hero_video = (
             f'<video class="hero-video" controls playsinline webkit-playsinline preload="metadata" '
-            f'poster="{esc(poster)}" src="{esc(video)}" width="1920" height="1080" '
+            f'poster="{esc(poster)}" src="{esc(video)}" width="1280" height="720" '
             f'aria-label="{esc(page["hero_alt"])}"></video>'
         )
         cards = []

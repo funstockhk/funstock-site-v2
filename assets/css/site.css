@@ -3,7 +3,7 @@
 :root {
   --navy: #0b2545;
   --navy-2: #13315c;
-  --teal: #0c5967;
+  --teal: #0e9f96;
   --teal-bright: #0e9f96;
   --amber: #f5a524;
   --ink: #1e293b;
@@ -151,8 +151,8 @@ a { color: var(--teal); text-underline-offset: 0.16em; }
 }
 .btn-amber { background: var(--amber); color: var(--navy); }
 .btn-amber:hover { background: #ffb83d; }
-.btn-teal { background: var(--teal); color: #fff; }
-.btn-teal:hover { background: #094852; }
+.btn-teal { background: var(--teal); color: var(--navy); }
+.btn-teal:hover { background: #12b3a8; }
 .btn-ghost { background: transparent; color: #fff; border-color: #fff; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
 button:disabled { cursor: wait; opacity: 0.7; }
@@ -308,9 +308,9 @@ button:disabled { cursor: wait; opacity: 0.7; }
   margin: 0.65rem 0 0;
 }
 
-.cta-band { background: var(--teal); color: #fff; padding: 1.35rem 0; }
+.cta-band { background: var(--teal); color: var(--navy); padding: 1.35rem 0; }
 .cta-band .wrap { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-.cta-band h2, .cta-band p { color: #fff; margin: 0; }
+.cta-band h2, .cta-band p { color: var(--navy); margin: 0; }
 .cta-band p { max-width: 40rem; }
 
 .page-hero { padding: 0.85rem 0 0.15rem; }

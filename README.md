@@ -61,7 +61,7 @@ scripts/check_crawl.py
 scripts/check_browser.py
 ```
 
-Styling is one shared stylesheet using the live site’s navy (`#0B2545`), teal (`#0C5967`), and amber (`#F5A524`). Tailwind’s browser compiler is not loaded.
+Styling is one shared stylesheet using the live site’s navy (`#0B2545`), teal (`#0E9F96`), and amber (`#F5A524`). Tailwind’s browser compiler is not loaded. Footer addresses follow the locale: Traditional on `/`, Simplified on `/zh-hans/`, and English on `/en/`, all for the same Tuen Mun street. The intro video is a smaller encode of the same public file.
 
 ## Relative links, and the one path setting
 

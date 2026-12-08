@@ -10,6 +10,8 @@ UI = {
     "crumb_label": "麵包屑",
     "address_label": "地址",
     "email_label": "電郵",
+    "address_line": "香港新界屯門新平街2號",
+    "address_locality": "屯門",
     "address_gloss": "",
     "footer_blurb": "趣倉有限公司以香港為窗口，處理消費電子、五金門鎖、柔性線路板與跨境電商。",
     "privacy_label": "私隱說明",

@@ -10,7 +10,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ADDRESS = "香港新界屯門新平街2號"
+ADDRESS = {
+    "zh-Hant": "香港新界屯門新平街2號",
+    "zh-Hans": "香港新界屯门新平街2号",
+    "en": "2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong",
+}
 EMAIL = "Funstockhk@gmail.com"
 EXPECTED = {
     "": "zh-Hant",
@@ -203,8 +207,13 @@ def main() -> int:
                 hreflang[item["hreflang"]] = item.get("href", "")
         if set(hreflang) != {"zh-Hant", "zh-Hans", "en", "x-default"}:
             fail(errors, f"{public} hreflang set {sorted(hreflang)}")
-        if ADDRESS not in "".join(parser.text) or EMAIL not in "".join(parser.text):
-            fail(errors, f"{public} missing footer address or email")
+        page_text = "".join(parser.text)
+        if ADDRESS[lang] not in page_text or EMAIL not in page_text:
+            fail(errors, f"{public} missing localized footer address or email")
+        if lang == "zh-Hans" and "香港新界屯門新平街2號" in page_text:
+            fail(errors, f"{public} still uses the Traditional address line")
+        if lang == "en" and "香港新界屯門新平街2號" in page_text and ADDRESS["en"] not in page_text:
+            fail(errors, f"{public} English address line missing")
         for image in parser.images:
             alt = image.get("alt", "")
             src = image.get("src", "")
