@@ -2,7 +2,7 @@
 
 Static company site for FUNSTOCK LIMITED（趣倉有限公司）, restyled to sit closer to the live site at funstock.org: navy, teal, and amber, a Hong Kong hero, and the public product photos. Thirty HTML pages: ten templates in Traditional Chinese, Simplified Chinese, and English. The RFQ form is the main call to action, not the voice of the whole page. No backend, no secrets, and no build step is required to serve the committed HTML.
 
-Product photos, the Hong Kong hero, and the wordmarks were copied from the public files on funstock.org (`/assets/img/electronics.webp`, `hardware.webp`, `fpc.webp`, `ecommerce.webp`, `/assets/video/funstock-intro-poster.webp`, and the two logo SVGs) after each URL returned the image. They are not new product photography. Case studies stay unpublished: `/cases/` is a short note, and the home page has no case grid. Specifications, certifications, MOQ, and lead times that are not listed are covered by one footnote, not a stamp on every card.
+Product photos, the Hong Kong still used on inner pages, and the wordmarks were copied from the public files on funstock.org (`/assets/img/electronics.webp`, `hardware.webp`, `fpc.webp`, `ecommerce.webp`, `/assets/video/funstock-intro-poster.webp`, and the two logo SVGs) after each URL returned the image. They are not new product photography. The homepage hero on `/`, `/zh-hans/`, and `/en/` is the original company intro: `assets/video/funstock-intro.mp4` with `assets/video/funstock-intro-poster.webp`, using `controls`, `playsinline`, and `preload="metadata"`. Case studies stay unpublished: `/cases/` is a short note, and the home page has no case grid. Specifications, certifications, MOQ, and lead times that are not listed are covered by one footnote, not a stamp on every card.
 
 ## Preview URLs
 
@@ -46,6 +46,8 @@ assets/css/site.css           shared stylesheet (no Tailwind runtime)
 assets/js/config.js           generated from site.config.json
 assets/js/site.js             menu, form, analytics and WhatsApp stubs
 assets/img/*.webp             public photos from funstock.org, plus hero.webp
+assets/video/funstock-intro.mp4
+assets/video/funstock-intro-poster.webp
 assets/logo-horizontal.svg
 assets/logo-horizontal-white.svg
 assets/favicon.svg

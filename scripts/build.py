@@ -477,7 +477,13 @@ class Builder:
 
     def home(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "home", "contact")
-        hero_img = self.photo(locale, "home", "hero", page["hero_alt"], eager=True)
+        poster = self.file_href(locale, "home", "assets/video/funstock-intro-poster.webp")
+        video = self.file_href(locale, "home", "assets/video/funstock-intro.mp4")
+        hero_video = (
+            f'<video class="hero-video" controls playsinline webkit-playsinline preload="metadata" '
+            f'poster="{esc(poster)}" src="{esc(video)}" width="1920" height="1080" '
+            f'aria-label="{esc(page["hero_alt"])}"></video>'
+        )
         cards = []
         for line in page["lines"]:
             href = self.href(locale, "home", line["id"])
@@ -514,7 +520,7 @@ class Builder:
             f'<a class="btn btn-amber" href="{esc(contact)}">{esc(page["primary_cta"])}</a>'
             f'<a class="btn btn-ghost" href="#catalog">{esc(page["secondary_cta"])}</a>'
             "</div></div>"
-            f'<div class="hero-photo">{hero_img}</div></div></section>'
+            f'<div class="hero-photo">{hero_video}</div></div></section>'
         )
         inner = (
             f'<section class="catalog" id="catalog"><div class="section-head"><h2>{esc(page["lines_title"])}</h2></div>'
