@@ -58,6 +58,7 @@ def _hant(ui, pages):
         {"q": "FPC 是自有產線嗎？", "a": "本站把 FPC 寫成貿易與技術討論，不公布工廠能力數字，也不聲稱自有產線。"},
         {"q": "詢價最少要附什麼？", "a": "公司、品類、目標市場和數量區間。圖檔、認證要求和是否上架可以後補。"},
     ]
+    home["detail_label"] = "詳細流程：你提供／我們做"
     home["checklist_title"] = "詢價時建議附上"
     home["checklist"] = [
         "品類：消費電子、五金門鎖、FPC，或電商代運營。",
@@ -136,13 +137,15 @@ def _product_hant(pages):
         {"title": "音頻", "text": "耳機與音頻成品。外觀和包裝可以一併說明。"},
         {"title": "上架", "text": "若同時要開店，請註明平台。代運營是否包含廣告，看書面範圍。"},
     ]
-    pages["electronics"]["flow_title"] = "採購怎麼走"
+    pages["electronics"]["flow_title"] = "貿易採購路徑"
+    pages["electronics"]["flow_kicker"] = "需求 → 尋源打樣 → 確認訂單 → 驗貨 → 單證運輸 → 交付"
+    pages["electronics"]["flow_kind"] = "trade"
     pages["electronics"]["flow"] = [
-        {"title": "需求", "text": "你寫品類、市場、數量區間和已知認證。"},
-        {"title": "尋源或打樣", "text": "我們按條件找源頭；要改結構時先討論樣品。"},
-        {"title": "確認訂單", "text": "規格和價格以書面訂單為準。"},
-        {"title": "驗貨", "text": "中期與尾期驗貨按約定節點做。"},
-        {"title": "單證與物流", "text": "出口單證和海運或空運在報價裡寫明。"},
+        {"title": "需求", "text": "先寫品類、目標市場和數量區間。認證要求知道就附上，不知道留空。"},
+        {"title": "尋源／打樣", "text": "按這個需求找源頭。要改結構或包裝時，先看樣品再談訂單。"},
+        {"title": "確認訂單", "text": "規格和價格以書面訂單為準，網上文字不是報價。"},
+        {"title": "驗貨", "text": "中期與尾期驗貨只在約定的節點做。"},
+        {"title": "單證與運輸", "text": "出口單證、海運或空運寫進報價，不另編交期。"},
         {"title": "交付", "text": "交到約定倉庫或收貨人。"},
     ]
     pages["electronics"]["checklist_title"] = "消費電子詢價清單"
@@ -158,13 +161,16 @@ def _product_hant(pages):
         {"title": "智能門鎖", "text": "鎖具和配套五金。電子或軟件若要一起看，請另外註明。"},
         {"title": "建材配件", "text": "與門扇、櫃體或設備外殼相關的配件。"},
     ]
-    pages["hardware"]["flow_title"] = "貿易怎麼走"
+    pages["hardware"]["flow_title"] = "按圖定制與出口"
+    pages["hardware"]["flow_kicker"] = "圖紙 → 材質表面 → 手板 → 生產驗貨 → 出口運輸 → 交付"
+    pages["hardware"]["flow_kind"] = "drawing"
     pages["hardware"]["flow"] = [
-        {"title": "看圖", "text": "你提供場景、圖紙、材質和表面要求。"},
-        {"title": "尋源", "text": "我們按圖找可討論的源頭。"},
-        {"title": "確認", "text": "樣品和價格以書面為準。"},
-        {"title": "驗貨", "text": "約定的中期與尾期驗貨。"},
-        {"title": "出口", "text": "單證和運輸寫進報價。"},
+        {"title": "應用與圖紙", "text": "從使用場景和圖紙或圖號開始，而不是只用品名。"},
+        {"title": "確認材質與表面", "text": "材質、表面處理和測試要求寫進詢價。沒寫的標準不算承諾。"},
+        {"title": "樣品或手板", "text": "需要打樣時先書面同意，不把每張單都當成必須打樣。"},
+        {"title": "生產與驗貨", "text": "按已確認的圖紙排產，並在約定節點驗貨。"},
+        {"title": "出口單證與運輸", "text": "單證、海運或空運寫進報價。"},
+        {"title": "交付", "text": "交到約定地點。"},
     ]
     pages["hardware"]["checklist_title"] = "五金詢價清單"
     pages["hardware"]["checklist"] = ["應用場景", "圖紙或圖號", "材質與表面", "測試要求", "數量區間", "是否含電子或軟件"]
@@ -172,14 +178,16 @@ def _product_hant(pages):
         "FPC 在這裡是貿易和技術討論：你提供圖檔或用途，我們一起看單面、雙面或多層是否對得上項目。",
         "本站不公布層數上限、線寬或工廠窗口，也不把這條線寫成自有產線。",
     ]
-    pages["fpc"]["flow_title"] = "討論怎麼走"
+    pages["fpc"]["flow_title"] = "工程討論路徑"
+    pages["fpc"]["flow_kicker"] = "圖檔 → 技術討論 → 確認 → 報價 → 打樣 → 量產討論"
+    pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "資料", "text": "Gerber、疊構或至少說明層數和用途。"},
-        {"title": "技術討論", "text": "對一下彎折、補強，以及是否要配整機或五金。"},
-        {"title": "確認", "text": "缺的檔案會列出來，不把缺口當成已確認。"},
-        {"title": "報價", "text": "範圍和價格以書面為準。"},
-        {"title": "打樣", "text": "只有書面同意後才安排樣品。"},
-        {"title": "量產", "text": "量產條件另在訂單裡寫明。"},
+        {"title": "圖檔", "text": "從 Gerber、疊構，或至少層數與用途開始。沒有檔案也可以先用文字描述。"},
+        {"title": "技術討論", "text": "一起看彎折、補強，以及要不要配整機或五金。這是貿易與技術服務，不是自有產線窗口。"},
+        {"title": "確認資料", "text": "缺的檔案列出來。缺口不算已經確認，也不填層數上限或線寬。"},
+        {"title": "報價", "text": "範圍和價格以書面為準。不寫認證、起訂量或交期。"},
+        {"title": "打樣", "text": "書面同意後才安排樣品。"},
+        {"title": "量產討論", "text": "量產條件另在訂單裡談，不在本頁預填。"},
     ]
     pages["fpc"]["checklist_title"] = "FPC 詢價資料"
     pages["fpc"]["checklist"] = ["單面、雙面或多層", "Gerber 或圖紙", "疊構與材料（如有）", "用途與彎折", "數量和現在是樣品還是量產", "要附的檢測文件", "是否與整機或五金一起評估"]
@@ -197,6 +205,8 @@ def _ecom_hant(pages):
         {"title": "TikTok Shop", "text": "短視頻和直播要單獨寫進範圍。", "points": ["短視頻內容", "直播間安排", "海外內容合作", "不含直播時不會跟播"]},
         {"title": "品牌獨立站", "text": "Shopify 一類品牌站。", "points": ["建站", "基礎頁面", "搜尋與社交廣告（若範圍包含）", "頁面優化"]},
     ]
+    page["include_label"] = "包含與不包含"
+    page["points_label"] = "平台要點"
     page["packages_title"] = "三檔服務範圍"
     page["packages"] = [
         {"title": "基礎建站版", "fit": "已有產品，想先完成開店和上架。", "price": "定制報價", "items": ["Shopify 或獨立站搭建", "基礎 UI 裝修", "20 款產品上架與詳情頁", "不含廣告投放與引流", "不含網紅建聯與直播"]},
@@ -271,6 +281,7 @@ def _hans_overlay(pages):
         {"q": "FPC 是自有产线吗？", "a": "本站把 FPC 写成贸易与技术讨论，不公布工厂能力数字，也不声称自有产线。"},
         {"q": "询价最少要附什么？", "a": "公司、品类、目标市场和数量区间。图档、认证要求和是否上架可以后补。"},
     ]
+    home["detail_label"] = "详细流程：你提供／我们做"
     home["checklist_title"] = "询价时建议附上"
     home["checklist"] = ["品类：消费电子、五金门锁、FPC，或电商代运营。", "目标市场，以及货或店要去哪个平台。", "数量区间；不确定就选「尚未确定」。", "已知的认证或测试要求；没有就留空。", "图档、规格或卖点。没有档案也可以先用文字描述。"]
     about = pages["about"]
@@ -311,13 +322,15 @@ def _hans_overlay(pages):
         {"title": "音频", "text": "耳机与音频成品。外观和包装可以一并说明。"},
         {"title": "上架", "text": "若同时要开店，请注明平台。代运营是否包含广告，看书面范围。"},
     ]
-    pages["electronics"]["flow_title"] = "采购怎么走"
+    pages["electronics"]["flow_title"] = "贸易采购路径"
+    pages["electronics"]["flow_kicker"] = "需求 → 寻源打样 → 确认订单 → 验货 → 单证运输 → 交付"
+    pages["electronics"]["flow_kind"] = "trade"
     pages["electronics"]["flow"] = [
-        {"title": "需求", "text": "你写品类、市场、数量区间和已知认证。"},
-        {"title": "寻源或打样", "text": "我们按条件找源头；要改结构时先讨论样品。"},
-        {"title": "确认订单", "text": "规格和价格以书面订单为准。"},
-        {"title": "验货", "text": "中期与尾期验货按约定节点做。"},
-        {"title": "单证与物流", "text": "出口单证和海运或空运在报价里写明。"},
+        {"title": "需求", "text": "先写品类、目标市场和数量区间。认证要求知道就附上，不知道留空。"},
+        {"title": "寻源／打样", "text": "按这个需求找源头。要改结构或包装时，先看样品再谈订单。"},
+        {"title": "确认订单", "text": "规格和价格以书面订单为准，网页文字不是报价。"},
+        {"title": "验货", "text": "中期与尾期验货只在约定的节点做。"},
+        {"title": "单证与运输", "text": "出口单证、海运或空运写进报价，不另编交期。"},
         {"title": "交付", "text": "交到约定仓库或收货人。"},
     ]
     pages["electronics"]["checklist_title"] = "消费电子询价清单"
@@ -333,13 +346,16 @@ def _hans_overlay(pages):
         {"title": "智能门锁", "text": "锁具和配套五金。电子或软件若要一起看，请另外注明。"},
         {"title": "建材配件", "text": "与门扇、柜体或设备外壳相关的配件。"},
     ]
-    pages["hardware"]["flow_title"] = "贸易怎么走"
+    pages["hardware"]["flow_title"] = "按图定制与出口"
+    pages["hardware"]["flow_kicker"] = "图纸 → 材质表面 → 手板 → 生产验货 → 出口运输 → 交付"
+    pages["hardware"]["flow_kind"] = "drawing"
     pages["hardware"]["flow"] = [
-        {"title": "看图", "text": "你提供场景、图纸、材质和表面要求。"},
-        {"title": "寻源", "text": "我们按图找可讨论的源头。"},
-        {"title": "确认", "text": "样品和价格以书面为准。"},
-        {"title": "验货", "text": "约定的中期与尾期验货。"},
-        {"title": "出口", "text": "单证和运输写进报价。"},
+        {"title": "应用与图纸", "text": "从使用场景和图纸或图号开始，而不是只用品名。"},
+        {"title": "确认材质与表面", "text": "材质、表面处理和测试要求写进询价。没写的标准不算承诺。"},
+        {"title": "样品或手板", "text": "需要打样时先书面同意，不把每张单都当成必须打样。"},
+        {"title": "生产与验货", "text": "按已确认的图纸排产，并在约定节点验货。"},
+        {"title": "出口单证与运输", "text": "单证、海运或空运写进报价。"},
+        {"title": "交付", "text": "交到约定地点。"},
     ]
     pages["hardware"]["checklist_title"] = "五金询价清单"
     pages["hardware"]["checklist"] = ["应用场景", "图纸或图号", "材质与表面", "测试要求", "数量区间", "是否含电子或软件"]
@@ -347,14 +363,16 @@ def _hans_overlay(pages):
         "FPC 在这里是贸易和技术讨论：你提供图档或用途，我们一起看单面、双面或多层是否对得上项目。",
         "本站不公布层数上限、线宽或工厂窗口，也不把这条线写成自有产线。",
     ]
-    pages["fpc"]["flow_title"] = "讨论怎么走"
+    pages["fpc"]["flow_title"] = "工程讨论路径"
+    pages["fpc"]["flow_kicker"] = "图档 → 技术讨论 → 确认 → 报价 → 打样 → 量产讨论"
+    pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "资料", "text": "Gerber、叠构或至少说明层数和用途。"},
-        {"title": "技术讨论", "text": "对一下弯折、补强，以及是否要配整机或五金。"},
-        {"title": "确认", "text": "缺的档案会列出来，不把缺口当成已确认。"},
-        {"title": "报价", "text": "范围和价格以书面为准。"},
-        {"title": "打样", "text": "只有书面同意后才安排样品。"},
-        {"title": "量产", "text": "量产条件另在订单里写明。"},
+        {"title": "图档", "text": "从 Gerber、叠构，或至少层数与用途开始。没有档案也可以先用文字描述。"},
+        {"title": "技术讨论", "text": "一起看弯折、补强，以及要不要配整机或五金。这是贸易与技术服务，不是自有产线窗口。"},
+        {"title": "确认资料", "text": "缺的档案列出来。缺口不算已经确认，也不填层数上限或线宽。"},
+        {"title": "报价", "text": "范围和价格以书面为准。不写认证、起订量或交期。"},
+        {"title": "打样", "text": "书面同意后才安排样品。"},
+        {"title": "量产讨论", "text": "量产条件另在订单里谈，不在本页预填。"},
     ]
     pages["fpc"]["checklist_title"] = "FPC 询价资料"
     pages["fpc"]["checklist"] = ["单面、双面或多层", "Gerber 或图纸", "叠构与材料（如有）", "用途与弯折", "数量和现在是样品还是量产", "要附的检测文件", "是否与整机或五金一起评估"]
@@ -369,6 +387,8 @@ def _hans_overlay(pages):
         {"title": "TikTok Shop", "text": "短视频和直播要单独写进范围。", "points": ["短视频内容", "直播间安排", "海外内容合作", "不含直播时不会跟播"]},
         {"title": "品牌独立站", "text": "Shopify 一类品牌站。", "points": ["建站", "基础页面", "搜索与社交广告（若范围包含）", "页面优化"]},
     ]
+    page["include_label"] = "包含与不包含"
+    page["points_label"] = "平台要点"
     page["packages_title"] = "三档服务范围"
     page["packages"] = [
         {"title": "基础建站版", "fit": "已有产品，想先完成开店和上架。", "price": "定制报价", "items": ["Shopify 或独立站搭建", "基础 UI 装修", "20 款产品上架与详情页", "不含广告投放与引流", "不含网红建联与直播"]},
@@ -463,6 +483,7 @@ def _en(ui, pages):
         {"q": "Is FPC your own factory line?", "a": "Here FPC is a trade and technical discussion. We do not publish factory capability numbers or claim an owned line."},
         {"q": "What is the minimum to send?", "a": "Company, category, target market, and a quantity band. Drawings and certification notes can follow."},
     ]
+    home["detail_label"] = "Step detail: you provide / we do"
     home["checklist_title"] = "Useful to attach"
     home["checklist"] = [
         "Category: electronics, hardware and locks, FPC, or store operations.",
@@ -509,13 +530,15 @@ def _en(ui, pages):
         {"title": "Audio", "text": "Headphones and finished audio. Appearance and packaging can be included."},
         {"title": "Listings", "text": "If a store is part of the job, name the platform. Ads are included only when the written scope says so."},
     ]
-    pages["electronics"]["flow_title"] = "How a purchase moves"
+    pages["electronics"]["flow_title"] = "Trade procurement path"
+    pages["electronics"]["flow_kicker"] = "Demand → source or sample → order → QC → documents and freight → delivery"
+    pages["electronics"]["flow_kind"] = "trade"
     pages["electronics"]["flow"] = [
-        {"title": "Brief", "text": "You send category, market, quantity band, and any certification you already need."},
-        {"title": "Source or sample", "text": "We look for a source. A structural change is discussed before a sample."},
-        {"title": "Order", "text": "Specification and price are the written order."},
-        {"title": "Inspection", "text": "In-process and final inspection at the agreed points."},
-        {"title": "Documents and freight", "text": "Export documents and sea or air are named in the quote."},
+        {"title": "Demand", "text": "Start with category, target market, and a quantity band. Add a certification only if you already know it."},
+        {"title": "Source or sample", "text": "We look for a source against that demand. A structure or packaging change is sampled before an order."},
+        {"title": "Confirm the order", "text": "Specification and price are the written order. Page text is not a quote."},
+        {"title": "QC", "text": "In-process and final inspection happen only at the agreed points."},
+        {"title": "Documents and freight", "text": "Export documents, sea or air, are named in the quote. No lead time is published here."},
         {"title": "Delivery", "text": "To the agreed warehouse or consignee."},
     ]
     pages["electronics"]["checklist_title"] = "Electronics enquiry list"
@@ -531,13 +554,16 @@ def _en(ui, pages):
         {"title": "Smart locks", "text": "Locks and matching hardware. Say so if electronics or software should be reviewed too."},
         {"title": "Building fittings", "text": "Parts for a door, a cabinet, or an equipment housing."},
     ]
-    pages["hardware"]["flow_title"] = "How the trade moves"
+    pages["hardware"]["flow_title"] = "Drawing, then export"
+    pages["hardware"]["flow_kicker"] = "Drawing → material and finish → prototype → production and QC → export freight → delivery"
+    pages["hardware"]["flow_kind"] = "drawing"
     pages["hardware"]["flow"] = [
-        {"title": "Drawing", "text": "You send the application, drawing, material, and finish."},
-        {"title": "Source", "text": "We look for a source that can discuss that drawing."},
-        {"title": "Confirm", "text": "Samples and price are in writing."},
-        {"title": "Inspect", "text": "The agreed in-process and final inspection."},
-        {"title": "Export", "text": "Documents and freight are in the quote."},
+        {"title": "Application and drawing", "text": "Start from the use and the drawing or drawing number, not from a category name alone."},
+        {"title": "Confirm material and finish", "text": "Material, surface finish, and tests go in the enquiry. An unstated standard is not a promise."},
+        {"title": "Sample or prototype", "text": "A sample is made only after written agreement. Not every order needs one."},
+        {"title": "Production and QC", "text": "Production follows the confirmed drawing, with inspection at the agreed points."},
+        {"title": "Export documents and freight", "text": "Documents, sea or air, are in the quote."},
+        {"title": "Delivery", "text": "To the agreed place."},
     ]
     pages["hardware"]["checklist_title"] = "Hardware enquiry list"
     pages["hardware"]["checklist"] = ["Application", "Drawing or drawing number", "Material and finish", "Test requirements", "Quantity band", "Whether electronics or software are included"]
@@ -545,14 +571,16 @@ def _en(ui, pages):
         "FPC here is a trade and technical discussion. You send artwork or the job, and we look at whether single-sided, double-sided, or multilayer fits.",
         "This site does not publish layer limits, trace rules, or a factory window, and it does not claim an owned production line.",
     ]
-    pages["fpc"]["flow_title"] = "How the discussion moves"
+    pages["fpc"]["flow_title"] = "Engineering discussion path"
+    pages["fpc"]["flow_kicker"] = "Files → technical discussion → confirm → quote → sample → volume discussion"
+    pages["fpc"]["flow_kind"] = "engineer"
     pages["fpc"]["flow"] = [
-        {"title": "Files", "text": "Gerber, a stack-up, or at least the layer count and the job."},
-        {"title": "Technical discussion", "text": "Bend, stiffener, and whether the circuit must fit an assembly or a hardware part."},
-        {"title": "Confirm", "text": "Missing files are listed. A gap is not treated as confirmed."},
-        {"title": "Quote", "text": "Scope and price are in writing."},
+        {"title": "Files", "text": "Start from Gerber, a stack-up, or at least the layer count and the job. A written description is enough to open the discussion."},
+        {"title": "Technical discussion", "text": "Review bend, stiffener, and whether the circuit must fit an assembly or hardware. This is a trade and technical service, not an owned factory window."},
+        {"title": "Confirm the file set", "text": "Missing files are listed. A gap is not treated as confirmed, and no layer limit or trace width is filled in."},
+        {"title": "Quote", "text": "Scope and price are in writing. Certifications, MOQ, and lead time are not stated here."},
         {"title": "Sample", "text": "A sample is arranged only after written agreement."},
-        {"title": "Production", "text": "Production terms are written on the order."},
+        {"title": "Volume discussion", "text": "Volume terms are discussed on the order. They are not prefilled on this page."},
     ]
     pages["fpc"]["checklist_title"] = "FPC enquiry files"
     pages["fpc"]["checklist"] = ["Single-sided, double-sided, or multilayer", "Gerber or a drawing", "Stack-up and materials, if you have them", "Use and bend", "Quantity and whether this is a sample or production", "Test documents you need attached", "Whether the board is reviewed with the full product"]
@@ -567,6 +595,8 @@ def _en(ui, pages):
         {"title": "TikTok Shop", "text": "Short video and live selling are written into the scope on their own.", "points": ["Short-video content", "Live-room setup", "Overseas content partners", "No live follow-through unless it is included"]},
         {"title": "Brand sites", "text": "Shopify-style brand sites.", "points": ["Site setup", "Basic pages", "Search and social ads, if included", "Page updates"]},
     ]
+    page["include_label"] = "Included and excluded"
+    page["points_label"] = "Platform points"
     page["packages_title"] = "Three scopes"
     page["packages"] = [
         {"title": "Store setup", "fit": "You have a product and want the store and the first listings done.", "price": "Quoted for the job", "items": ["Shopify or another brand site", "Basic interface styling", "20 products listed with detail pages", "Does not include ads or traffic", "Does not include creator outreach or live selling"]},

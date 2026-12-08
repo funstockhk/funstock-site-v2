@@ -170,6 +170,10 @@ def render_paragraphs(paragraphs: list[str]) -> str:
     return '<div class="prose">' + "".join(f"<p>{esc(text)}</p>" for text in paragraphs) + "</div>"
 
 
+def fold(summary: str, body: str) -> str:
+    return f'<details class="fold"><summary>{esc(summary)}</summary><div class="fold-body">{body}</div></details>'
+
+
 def render_band(copy: str, href: str, label: str) -> str:
     return (
         '<aside class="band"><div class="wrap cta-row">'
@@ -504,13 +508,13 @@ class Builder:
             for item in page["platforms"]
         )
 
-        def steps(items: list) -> str:
+        def steps(items: list, detailed: bool) -> str:
             rows = []
             you = page.get("you_label", "")
             us = page.get("us_label", "")
             for index, step in enumerate(items, start=1):
                 duty = ""
-                if step.get("you") or step.get("us"):
+                if detailed and (step.get("you") or step.get("us")):
                     duty = (
                         f'<p class="duty"><strong>{esc(you)}</strong> {esc(step.get("you", ""))}'
                         f'<br><strong>{esc(us)}</strong> {esc(step.get("us", ""))}</p>'
@@ -530,6 +534,8 @@ class Builder:
             for item in page["faqs"]
         )
         checklist = "".join(f"<li>{esc(item)}</li>" for item in page["checklist"])
+        window_html = '<div class="prose">' + "".join(f"<p>{esc(text)}</p>" for text in page["window"]) + "</div>"
+        checklist_html = f'<ul class="plain-list">{checklist}</ul>'
 
         lead = (
             '<section class="hero"><div class="wrap">'
@@ -554,16 +560,17 @@ class Builder:
             f'<h2>{esc(page["platforms_title"])}</h2></div><div class="grid-4">{platforms}</div></section>'
             f'<section class="section"><div class="section-head"><p class="kicker">{esc(page["process_kicker"])}</p>'
             f'<h2>{esc(page["process_title"])}</h2></div><div class="process-grid">'
-            f'<div class="process-col"><h3>{esc(page["trade_title"])}</h3><ol class="steps">{steps(page["trade_steps"])}</ol></div>'
-            f'<div class="process-col"><h3>{esc(page["dtc_title"])}</h3><ol class="steps">{steps(page["dtc_steps"])}</ol></div>'
-            "</div></section>"
+            f'<div class="process-col"><h3>{esc(page["trade_title"])}</h3><ol class="steps">{steps(page["trade_steps"], False)}</ol>'
+            + fold(page["detail_label"], f'<ol class="steps">{steps(page["trade_steps"], True)}</ol>')
+            + "</div>"
+            f'<div class="process-col"><h3>{esc(page["dtc_title"])}</h3><ol class="steps">{steps(page["dtc_steps"], False)}</ol>'
+            + fold(page["detail_label"], f'<ol class="steps">{steps(page["dtc_steps"], True)}</ol>')
+            + "</div></div></section>"
             f'<section class="section band-paper"><div class="section-head"><h2>{esc(page["audiences_title"])}</h2></div>'
             f'<div class="grid-4">{audiences}</div></section>'
-            f'<section class="section"><h2>{esc(page["window_title"])}</h2><div class="prose">'
-            + "".join(f"<p>{esc(text)}</p>" for text in page["window"])
-            + "</div></section>"
-            f'<section class="section"><h2>{esc(page["faq_title"])}</h2>{faqs}</section>'
-            f'<section class="section"><h2>{esc(page["checklist_title"])}</h2><ul class="plain-list">{checklist}</ul></section>'
+            f'<section class="section">{fold(page["window_title"], window_html)}</section>'
+            f'<section class="section">{fold(page["faq_title"], faqs)}</section>'
+            f'<section class="section">{fold(page["checklist_title"], checklist_html)}</section>'
         )
         band = (
             '<section class="cta-band"><div class="wrap"><div>'
@@ -598,7 +605,7 @@ class Builder:
             + render_paragraphs(page["paragraphs"])
             + f'<h2>{esc(page["focus_title"])}</h2><ul class="plain-list">{focus}</ul></div></div>'
             + f'<h2>{esc(page["lines_title"])}</h2><div class="grid-4">{lines}</div>'
-            + f'<h2>{esc(page["collab_title"])}</h2><ol class="steps">{collab}</ol>'
+            + fold(page["collab_title"], f'<ol class="steps">{collab}</ol>')
             + f'<h2>{esc(page["values_title"])}</h2><div class="grid-3">{values}</div>'
             + render_table(page["facts_caption"], page["facts"], ui["col_item"], ui["col_status"])
         )
@@ -647,11 +654,14 @@ class Builder:
             + '<div class="split"><div>'
             + render_paragraphs(page["paragraphs"])
             + f'<h2>{esc(page["highlights_title"])}</h2>{highlight_wrap}</div><div>'
-            + f'<h2>{esc(page["scope_title"])}</h2>'
-            + render_table(page["scope_caption"], page["scope_rows"], ui["col_item"], ui["col_status"])
+            + fold(
+                page["scope_title"],
+                render_table(page["scope_caption"], page["scope_rows"], ui["col_item"], ui["col_status"]),
+            )
             + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p></div></div>'
-            + f'<h2>{esc(page["flow_title"])}</h2><ol class="steps">{flow}</ol>'
-            + f'<h2>{esc(page["checklist_title"])}</h2><ul class="plain-list">{checklist}</ul>'
+            + f'<h2>{esc(page["flow_title"])}</h2><p class="kicker">{esc(page["flow_kicker"])}</p>'
+            + f'<ol class="steps flow-{esc(page["flow_kind"])}">{flow}</ol>'
+            + fold(page["checklist_title"], f'<ul class="plain-list">{checklist}</ul>')
             + f'<h2>{esc(ui["other_title"])}</h2><div class="grid-3">{"".join(others)}</div>'
         )
         band = (
@@ -670,7 +680,8 @@ class Builder:
             points = "".join(f"<li>{esc(point)}</li>" for point in item.get("points", []))
             cards.append(
                 f'<article class="platform"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p>'
-                f'<ul>{points}</ul></article>'
+                + fold(page["points_label"], f"<ul>{points}</ul>")
+                + "</article>"
             )
         packs = []
         for pack in page["packages"]:
@@ -679,7 +690,9 @@ class Builder:
             items = "".join(f"<li>{esc(point)}</li>" for point in pack["items"])
             packs.append(
                 f'<article class="pack{featured}">{flag}<h3>{esc(pack["title"])}</h3>'
-                f'<p>{esc(pack["fit"])}</p><p><strong>{esc(pack["price"])}</strong></p><ul>{items}</ul></article>'
+                f'<p>{esc(pack["fit"])}</p><p><strong>{esc(pack["price"])}</strong></p>'
+                + fold(page["include_label"], f"<ul>{items}</ul>")
+                + "</article>"
             )
         start = "".join(
             f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3><p>{esc(step["text"])}</p></div></li>'
@@ -699,12 +712,15 @@ class Builder:
             + f'<h2>{esc(page["platforms_title"])}</h2><div class="grid-2">{"".join(cards)}</div>'
             + f'<h2>{esc(page["packages_title"])}</h2><div class="grid-3">{"".join(packs)}</div>'
             + f'<h2>{esc(page["start_title"])}</h2><ol class="steps">{start}</ol>'
-            + f'<h2>{esc(page["split_title"])}</h2><div class="check-grid"><div><h3>{esc(page["we_title"])}</h3><ul class="plain-list">'
-            + "".join(f"<li>{esc(item)}</li>" for item in page["we"])
-            + f'</ul></div><div><h3>{esc(page["client_title"])}</h3><ul class="plain-list">'
-            + "".join(f"<li>{esc(item)}</li>" for item in page["client"])
-            + "</ul></div></div>"
-            + f'<h2>{esc(page["faq_title"])}</h2>{faqs}'
+            + fold(
+                page["split_title"],
+                f'<div class="check-grid"><div><h3>{esc(page["we_title"])}</h3><ul class="plain-list">'
+                + "".join(f"<li>{esc(item)}</li>" for item in page["we"])
+                + f'</ul></div><div><h3>{esc(page["client_title"])}</h3><ul class="plain-list">'
+                + "".join(f"<li>{esc(item)}</li>" for item in page["client"])
+                + "</ul></div></div>",
+            )
+            + fold(page["faq_title"], faqs)
             + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p>'
         )
         band = (
@@ -875,8 +891,8 @@ class Builder:
             f'<p class="lede">{esc(page["lede"])}</p></div>'
             f'<p class="note">{esc(note)}</p>'
             f'<h2>{esc(page["after_title"])}</h2><ol class="steps">{after}</ol>'
-            f'<h2>{esc(page["prep_title"])}</h2><div class="check-grid">{prep}</div>'
-            '<div class="page-grid">'
+            + fold(page["prep_title"], f'<div class="check-grid">{prep}</div>')
+            + '<div class="page-grid">'
             f'<div class="form-panel">{form}</div>'
             f'<aside class="aside-card"><h2>{esc(page["aside_title"])}</h2>{aside}'
             f'<p><button type="button" class="linkish" data-whatsapp data-pending="{esc(ui["whatsapp_pending"])}">WhatsApp</button></p>'
