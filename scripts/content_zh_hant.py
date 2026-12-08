@@ -305,7 +305,7 @@ PAGES = {
     },
     "thanks": {
         "title": "詢價已送交檢查｜趣倉",
-        "description": "趣倉詢價確認頁。端點未接上時只說明檢查已通過、資料沒有上傳；真正送出成功後才顯示已送出。",
+        "description": "趣倉詢價確認頁。欄位檢查通過後，書面回覆請同時寫信到 Funstockhk@gmail.com。收集了哪些欄位，見私隱說明。",
         "kicker": "Thanks",
         "h1": "詢價頁已收到你的操作",
         "default_text": "如果你剛剛沒有完成表單，代表沒有資料送出。需要聯絡請寫信到 Funstockhk@gmail.com。",

@@ -305,7 +305,7 @@ PAGES = {
     },
     "thanks": {
         "title": "Enquiry Checked | FUNSTOCK",
-        "description": "FUNSTOCK confirmation page. Until an intake endpoint is connected, this page says the checks passed and nothing was uploaded. A sent state appears only after a successful POST.",
+        "description": "FUNSTOCK confirmation page. After the field checks pass, email Funstockhk@gmail.com as well if you want a written reply. The privacy notes list what the form collects.",
         "kicker": "Thanks",
         "h1": "The enquiry page recorded your step",
         "default_text": "If you did not just finish the form, nothing was sent. Write to Funstockhk@gmail.com if you need us.",

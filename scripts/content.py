@@ -3,6 +3,11 @@
 from content_en import PAGES as PAGES_EN, UI as UI_EN
 from content_zh_hans import PAGES as PAGES_HANS, UI as UI_HANS
 from content_zh_hant import PAGES as PAGES_HANT, UI as UI_HANT
+from enrich import apply
+
+apply("zh-Hant", UI_HANT, PAGES_HANT)
+apply("zh-Hans", UI_HANS, PAGES_HANS)
+apply("en", UI_EN, PAGES_EN)
 
 LOCALES = [
     {

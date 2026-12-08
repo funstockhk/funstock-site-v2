@@ -292,7 +292,7 @@ PAGES = {
     },
     "thanks": {
         "title": "询价已送交检查｜趣仓",
-        "description": "趣仓询价确认页。端点未接上时只说明检查已通过、资料没有上传；真正提交成功后才显示已提交。",
+        "description": "趣仓询价确认页。字段检查通过后，书面回复请同时写邮件到 Funstockhk@gmail.com。收集了哪些字段，见隐私说明。",
         "kicker": "Thanks",
         "h1": "询价页已收到你的操作",
         "default_text": "如果你刚刚没有完成表单，代表没有资料提交。需要联系请写邮件到 Funstockhk@gmail.com。",
