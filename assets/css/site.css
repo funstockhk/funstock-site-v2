@@ -373,11 +373,25 @@ textarea { min-height: 8rem; resize: vertical; }
 }
 .fine { color: var(--muted); font-size: 0.95rem; }
 
+.duty { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--muted); }
+.duty strong { color: var(--navy); font-weight: 700; }
+.faq { border-top: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 700; color: var(--navy); padding: 0.7rem 0; min-height: 44px; display: flex; align-items: center; }
+.faq p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.9375rem; }
+.pack { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1rem 0.4rem; }
+.pack.featured { border-color: var(--teal); box-shadow: 0 10px 24px rgba(14, 159, 150, 0.15); }
+.pack .flag { color: var(--teal); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.pack ul { margin: 0.4rem 0 0.8rem; padding-left: 1.1rem; }
+.pack li { margin: 0.25rem 0; font-size: 0.875rem; }
+.check-grid { display: grid; gap: 0.75rem; }
+.check-grid h3 { font-size: 1rem; }
+
 @media (min-width: 760px) {
   .grid-2, .process-grid, .footer-grid, .page-grid, .split { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: 1fr 1fr; }
   .field-span { grid-column: 1 / -1; }
   .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .check-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 980px) {
   .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 2rem; }

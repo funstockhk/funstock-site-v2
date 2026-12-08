@@ -506,12 +506,30 @@ class Builder:
 
         def steps(items: list) -> str:
             rows = []
+            you = page.get("you_label", "")
+            us = page.get("us_label", "")
             for index, step in enumerate(items, start=1):
+                duty = ""
+                if step.get("you") or step.get("us"):
+                    duty = (
+                        f'<p class="duty"><strong>{esc(you)}</strong> {esc(step.get("you", ""))}'
+                        f'<br><strong>{esc(us)}</strong> {esc(step.get("us", ""))}</p>'
+                    )
                 rows.append(
                     f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3>'
-                    f'<p>{esc(step["text"])}</p></div></li>'
+                    f'<p>{esc(step["text"])}</p>{duty}</div></li>'
                 )
             return "".join(rows)
+
+        audiences = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["audiences"]
+        )
+        faqs = "".join(
+            f'<details class="faq"><summary>{esc(item["q"])}</summary><p>{esc(item["a"])}</p></details>'
+            for item in page["faqs"]
+        )
+        checklist = "".join(f"<li>{esc(item)}</li>" for item in page["checklist"])
 
         lead = (
             '<section class="hero"><div class="wrap">'
@@ -539,6 +557,13 @@ class Builder:
             f'<div class="process-col"><h3>{esc(page["trade_title"])}</h3><ol class="steps">{steps(page["trade_steps"])}</ol></div>'
             f'<div class="process-col"><h3>{esc(page["dtc_title"])}</h3><ol class="steps">{steps(page["dtc_steps"])}</ol></div>'
             "</div></section>"
+            f'<section class="section band-paper"><div class="section-head"><h2>{esc(page["audiences_title"])}</h2></div>'
+            f'<div class="grid-4">{audiences}</div></section>'
+            f'<section class="section"><h2>{esc(page["window_title"])}</h2><div class="prose">'
+            + "".join(f"<p>{esc(text)}</p>" for text in page["window"])
+            + "</div></section>"
+            f'<section class="section"><h2>{esc(page["faq_title"])}</h2>{faqs}</section>'
+            f'<section class="section"><h2>{esc(page["checklist_title"])}</h2><ul class="plain-list">{checklist}</ul></section>'
         )
         band = (
             '<section class="cta-band"><div class="wrap"><div>'
@@ -552,6 +577,18 @@ class Builder:
         contact = self.href(locale, "about", "contact")
         photo = self.photo(locale, "about", "hero", page["image_alt"])
         focus = "".join(f"<li>{esc(item)}</li>" for item in page["focus"])
+        lines = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["lines"]
+        )
+        collab = "".join(
+            f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3><p>{esc(step["text"])}</p></div></li>'
+            for index, step in enumerate(page["collab"], start=1)
+        )
+        values = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["values"]
+        )
         inner = (
             '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
@@ -560,6 +597,9 @@ class Builder:
             f'<div class="split">{photo}<div>'
             + render_paragraphs(page["paragraphs"])
             + f'<h2>{esc(page["focus_title"])}</h2><ul class="plain-list">{focus}</ul></div></div>'
+            + f'<h2>{esc(page["lines_title"])}</h2><div class="grid-4">{lines}</div>'
+            + f'<h2>{esc(page["collab_title"])}</h2><ol class="steps">{collab}</ol>'
+            + f'<h2>{esc(page["values_title"])}</h2><div class="grid-3">{values}</div>'
             + render_table(page["facts_caption"], page["facts"], ui["col_item"], ui["col_status"])
         )
         band = (
@@ -573,7 +613,22 @@ class Builder:
     def product(self, locale: dict, ui: dict, page_id: str, page: dict) -> str:
         contact = self.href(locale, page_id, "contact") + "?category=" + page_id
         photo = self.photo(locale, page_id, page_id, page["image_alt"], eager=True)
-        highlights = "".join(f"<li>{esc(item)}</li>" for item in page["highlights"])
+        highlights = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            if isinstance(item, dict)
+            else f"<li>{esc(item)}</li>"
+            for item in page["highlights"]
+        )
+        highlight_wrap = (
+            f'<div class="grid-2">{highlights}</div>'
+            if page["highlights"] and isinstance(page["highlights"][0], dict)
+            else f'<ul class="plain-list">{highlights}</ul>'
+        )
+        flow = "".join(
+            f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3><p>{esc(step["text"])}</p></div></li>'
+            for index, step in enumerate(page["flow"], start=1)
+        )
+        checklist = "".join(f"<li>{esc(item)}</li>" for item in page["checklist"])
         others = []
         for other_id in list(PRODUCT_IDS) + ["ecommerce"]:
             if other_id == page_id:
@@ -591,10 +646,12 @@ class Builder:
             + photo.replace("<img ", '<img class="feature-img" ', 1)
             + '<div class="split"><div>'
             + render_paragraphs(page["paragraphs"])
-            + f'<h2>{esc(page["highlights_title"])}</h2><ul class="plain-list">{highlights}</ul></div><div>'
+            + f'<h2>{esc(page["highlights_title"])}</h2>{highlight_wrap}</div><div>'
             + f'<h2>{esc(page["scope_title"])}</h2>'
             + render_table(page["scope_caption"], page["scope_rows"], ui["col_item"], ui["col_status"])
             + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p></div></div>'
+            + f'<h2>{esc(page["flow_title"])}</h2><ol class="steps">{flow}</ol>'
+            + f'<h2>{esc(page["checklist_title"])}</h2><ul class="plain-list">{checklist}</ul>'
             + f'<h2>{esc(ui["other_title"])}</h2><div class="grid-3">{"".join(others)}</div>'
         )
         band = (
@@ -608,9 +665,29 @@ class Builder:
     def ecommerce(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "ecommerce", "contact") + "?category=ecommerce"
         photo = self.photo(locale, "ecommerce", "ecommerce", page["image_alt"], eager=True)
-        cards = "".join(
-            f'<article class="platform"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
-            for item in page["platforms"]
+        cards = []
+        for item in page["platforms"]:
+            points = "".join(f"<li>{esc(point)}</li>" for point in item.get("points", []))
+            cards.append(
+                f'<article class="platform"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p>'
+                f'<ul>{points}</ul></article>'
+            )
+        packs = []
+        for pack in page["packages"]:
+            featured = " featured" if pack.get("featured") else ""
+            flag = f'<p class="flag">{esc(pack["flag"])}</p>' if pack.get("flag") else ""
+            items = "".join(f"<li>{esc(point)}</li>" for point in pack["items"])
+            packs.append(
+                f'<article class="pack{featured}">{flag}<h3>{esc(pack["title"])}</h3>'
+                f'<p>{esc(pack["fit"])}</p><p><strong>{esc(pack["price"])}</strong></p><ul>{items}</ul></article>'
+            )
+        start = "".join(
+            f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3><p>{esc(step["text"])}</p></div></li>'
+            for index, step in enumerate(page["start"], start=1)
+        )
+        faqs = "".join(
+            f'<details class="faq"><summary>{esc(item["q"])}</summary><p>{esc(item["a"])}</p></details>'
+            for item in page["faqs"]
         )
         inner = (
             '<div class="page-hero">'
@@ -619,7 +696,15 @@ class Builder:
             f'<p class="lede">{esc(page["lede"])}</p></div>'
             + photo.replace("<img ", '<img class="feature-img" ', 1)
             + render_paragraphs(page["paragraphs"])
-            + f'<h2>{esc(page["platforms_title"])}</h2><div class="grid-2">{cards}</div>'
+            + f'<h2>{esc(page["platforms_title"])}</h2><div class="grid-2">{"".join(cards)}</div>'
+            + f'<h2>{esc(page["packages_title"])}</h2><div class="grid-3">{"".join(packs)}</div>'
+            + f'<h2>{esc(page["start_title"])}</h2><ol class="steps">{start}</ol>'
+            + f'<h2>{esc(page["split_title"])}</h2><div class="check-grid"><div><h3>{esc(page["we_title"])}</h3><ul class="plain-list">'
+            + "".join(f"<li>{esc(item)}</li>" for item in page["we"])
+            + f'</ul></div><div><h3>{esc(page["client_title"])}</h3><ul class="plain-list">'
+            + "".join(f"<li>{esc(item)}</li>" for item in page["client"])
+            + "</ul></div></div>"
+            + f'<h2>{esc(page["faq_title"])}</h2>{faqs}'
             + f'<p class="rfq-note">{esc(ui["rfq_note"])}</p>'
         )
         band = (
@@ -632,11 +717,17 @@ class Builder:
 
     def cases(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "cases", "contact")
+        types = "".join(
+            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            for item in page["types"]
+        )
         inner = (
             '<div class="page-hero">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
+            + f'<div class="grid-3">{types}</div>'
+            + f'<p class="rfq-note">{esc(page["note"])}</p>'
         )
         band = (
             '<section class="cta-band"><div class="wrap"><div><h2>'
@@ -650,7 +741,7 @@ class Builder:
         thanks = self.href(locale, "contact", "thanks")
         privacy = self.href(locale, "contact", "privacy")
         endpoint = str(self.config.get("formEndpoint", "")).strip()
-        note = ui["endpoint_on"] if endpoint else ui["endpoint_off"]
+        note = ui["endpoint_on"] if endpoint else ui["submit_note"]
         cats = [f'<option value="">{esc(ui["choose"])}</option>']
         for value, label in ui["categories"]:
             cats.append(f'<option value="{esc(value)}">{esc(label)}</option>')
@@ -767,12 +858,24 @@ class Builder:
             "</form>"
         )
         aside = "".join(f"<p>{esc(line)}</p>" for line in page["aside"])
+        prep = "".join(
+            f'<div><h3>{esc(block["title"])}</h3><ul class="plain-list">'
+            + "".join(f"<li>{esc(item)}</li>" for item in block["items"])
+            + "</ul></div>"
+            for block in page["prep"]
+        )
+        after = "".join(
+            f'<li><span class="num">{index}</span><div><h3>{esc(step["title"])}</h3><p>{esc(step["text"])}</p></div></li>'
+            for index, step in enumerate(page["after"], start=1)
+        )
         inner = (
             '<div class="page-head">'
             f'<p class="kicker">{esc(page["kicker"])}</p>'
             f'<h1>{esc(page["h1"])}</h1>'
             f'<p class="lede">{esc(page["lede"])}</p></div>'
             f'<p class="note">{esc(note)}</p>'
+            f'<h2>{esc(page["after_title"])}</h2><ol class="steps">{after}</ol>'
+            f'<h2>{esc(page["prep_title"])}</h2><div class="check-grid">{prep}</div>'
             '<div class="page-grid">'
             f'<div class="form-panel">{form}</div>'
             f'<aside class="aside-card"><h2>{esc(page["aside_title"])}</h2>{aside}'
