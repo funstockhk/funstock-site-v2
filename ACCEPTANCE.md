@@ -47,7 +47,7 @@ hreflang, canonical, footer, images, form fields, sitemap, CNAME: ok
 The checker also requires:
 
 - one `<h1>` per page
-- canonical and hreflang on `https://v2.funstock.org`
+- canonical and hreflang on `https://funstock.org`
 - footer text `香港新界屯門新平街2號` and `Funstockhk@gmail.com`
 - every `<img>` is `.webp`, has a non-empty `alt`, and `loading="lazy"`
 - no `href="/…"` or `src="/…"`
@@ -55,17 +55,17 @@ The checker also requires:
 - case pages contain no `.case-card` and no empty-slot labels
 - contact forms expose the reserved field names, including honeypot `website`
 - `formEndpoint` and `whatsappE164` are empty, GA id is `G-XXXXXXXXXX`
-- `CNAME` is `v2.funstock.org`, `sitemap.xml` lists 30 URLs with hreflang alternates
+- `CNAME` is `funstock.org`, `sitemap.xml` lists 30 URLs with hreflang alternates
 - no Apps Script URL or obvious secret token
 
 ## 3. hreflang
 
 For each page, the four alternates point at the Traditional, Simplified, and English URLs of that same route, and `x-default` equals the Traditional URL. Example for FPC:
 
-- `zh-Hant` → `https://v2.funstock.org/products/fpc/`
-- `zh-Hans` → `https://v2.funstock.org/zh-hans/products/fpc/`
-- `en` → `https://v2.funstock.org/en/products/fpc/`
-- `x-default` → `https://v2.funstock.org/products/fpc/`
+- `zh-Hant` → `https://funstock.org/products/fpc/`
+- `zh-Hans` → `https://funstock.org/zh-hans/products/fpc/`
+- `en` → `https://funstock.org/en/products/fpc/`
+- `x-default` → `https://funstock.org/products/fpc/`
 
 `sitemap.xml` repeats that set on each of the 30 `<url>` entries.
 
@@ -89,7 +89,7 @@ npx --yes lighthouse http://127.0.0.1:35167/ \
 
 The contrast failures were amber text and the hero button (a white link colour was winning over the navy label). Both are fixed: section kickers use teal `#0C5967`, and the amber button keeps navy text. Home was re-measured at 96 / 100.
 
-After Pages and DNS are up, Kevin should repeat this against `https://v2.funstock.org/` (or the project URL if the custom domain is not attached yet). A live run can score lower because of TLS and cache headers. The category bar is 85 / 90.
+Repeat Lighthouse against `https://funstock.org/` when checking the live site. A live run can score lower because of TLS and cache headers. The category bar is 85 / 90.
 
 ## 5. Form
 
@@ -122,6 +122,5 @@ The browser script listened for `pageerror` and `console` type `error` on `/`, `
 
 ## Not verified here
 
-- GitHub Pages is not enabled. `GET /repos/funstockhk/funstock-site-v2/pages` returned 404. The settings to turn on are in `README.md`.
-- DNS for `v2.funstock.org` was not changed.
-- Lighthouse was not run on the public hostname.
+- Lighthouse was not run on the public hostname `https://funstock.org/`.
+- DNS, nameservers, MX, `_dmarc`, and Pages settings were not changed.

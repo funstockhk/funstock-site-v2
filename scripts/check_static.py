@@ -147,8 +147,20 @@ def fail(errors, message):
     errors.append(message)
 
 
+def configured_host() -> tuple[str, str]:
+    """Return (absolute host prefix, custom domain) from site.config.json."""
+    config = json.loads((ROOT / "site.config.json").read_text(encoding="utf-8"))
+    origin = str(config.get("canonicalOrigin", "")).rstrip("/")
+    prefix = str(config.get("pathPrefix", "")).rstrip("/")
+    domain = str(config.get("customDomain", "")).strip()
+    return origin + prefix, domain
+
+
 def main() -> int:
     errors = []
+    host, custom_domain = configured_host()
+    if not host.startswith("https://"):
+        fail(errors, f"canonical host {host!r} is not https")
     pages = page_paths()
     if len(pages) != 30:
         fail(errors, f"expected 30 pages, found {len(pages)}")
@@ -199,8 +211,10 @@ def main() -> int:
         if ogs["og:image"] and not ogs["og:image"][0].endswith("/assets/img/hero.webp"):
             fail(errors, f"{public} unexpected og:image")
         canonical = [item.get("href", "") for item in parser.links if item.get("rel") == "canonical"]
-        if len(canonical) != 1 or not canonical[0].startswith("https://v2.funstock.org"):
+        if len(canonical) != 1 or not canonical[0].startswith(host):
             fail(errors, f"{public} canonical {canonical}")
+        if "v2.funstock.org" in text:
+            fail(errors, f"{public} still names v2.funstock.org")
         hreflang = {}
         for item in parser.links:
             if item.get("rel") == "alternate" and item.get("hreflang"):
@@ -258,7 +272,7 @@ def main() -> int:
         for prefix, loc_lang in LOCALES:
             parts = [part for part in (prefix, route) if part]
             folder = "/".join(parts)
-            url = "https://v2.funstock.org/" + (folder + "/" if folder else "")
+            url = host + "/" + (folder + "/" if folder else "")
             expected[loc_lang] = url
         expected["x-default"] = expected["zh-Hant"]
         if hreflang != expected:
@@ -279,14 +293,18 @@ def main() -> int:
     if site_config.get("gaMeasurementId") != "G-XXXXXXXXXX":
         fail(errors, "site.config.json GA id is not the placeholder")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
-    if cname != "v2.funstock.org":
-        fail(errors, f"CNAME is {cname!r}")
+    if cname != custom_domain:
+        fail(errors, f"CNAME is {cname!r}, expected {custom_domain!r}")
     if not (ROOT / ".nojekyll").is_file():
         fail(errors, "missing .nojekyll")
     robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
-    if "Sitemap: https://v2.funstock.org/sitemap.xml" not in robots:
+    if f"Sitemap: {host}/sitemap.xml" not in robots:
         fail(errors, "robots.txt sitemap missing")
+    if "v2.funstock.org" in robots or "v2.funstock.org" in config_js:
+        fail(errors, "robots.txt or config.js still names v2.funstock.org")
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    if "v2.funstock.org" in sitemap:
+        fail(errors, "sitemap.xml still names v2.funstock.org")
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     if len(locs) != 30:
         fail(errors, f"sitemap has {len(locs)} urls")

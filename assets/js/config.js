@@ -7,5 +7,5 @@ window.FUNSTOCK_CONFIG = {
   "formEndpoint": "",
   "gaMeasurementId": "G-XXXXXXXXXX",
   "whatsappE164": "",
-  "canonicalOrigin": "https://v2.funstock.org"
+  "canonicalOrigin": "https://funstock.org"
 };
