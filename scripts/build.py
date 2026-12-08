@@ -2,7 +2,7 @@
 """Generate the static FUNSTOCK site from scripts/content.py and site.config.json.
 
 Internal links are computed only by rel_dir() / rel_file() so pages work at a
-domain root (v2.funstock.org) and under a project path (/funstock-site-v2/).
+domain root (funstock.org) and under a project path (/funstock-site-v2/).
 pathPrefix affects canonical, hreflang, sitemap, Open Graph, and JSON-LD URLs.
 It is not baked into href/src of in-site links.
 """
@@ -1001,8 +1001,9 @@ def write_sitemap(config: dict) -> None:
 
 def write_robots(config: dict) -> None:
     sitemap = config["canonicalOrigin"] + config["pathPrefix"] + "/sitemap.xml"
+    origin = config["canonicalOrigin"]
     text = (
-        "# Canonical host assumption: https://v2.funstock.org\n"
+        f"# Canonical host: {origin}\n"
         "# GitHub Pages project URL before the custom domain is attached:\n"
         "# https://funstockhk.github.io/funstock-site-v2/\n"
         "# In-site links are relative, so the same files serve both hosts.\n"

@@ -9,9 +9,9 @@ Product photos, the Hong Kong still used on inner pages, and the wordmarks were 
 | Host | URL | When it works |
 | --- | --- | --- |
 | GitHub Pages project path | https://funstockhk.github.io/funstock-site-v2/ | After Pages is enabled from `main` / root, and before a custom domain takes over |
-| Custom domain | https://v2.funstock.org/ | After the DNS record below resolves and GitHub has issued the certificate |
+| Custom domain | https://funstock.org/ | Live host. The committed `CNAME` is `funstock.org`. |
 
-Canonical URLs, `hreflang`, `sitemap.xml`, Open Graph, and JSON-LD use `https://v2.funstock.org`. That host is an assumption until DNS is in place. Links inside the pages are relative, so the same files work at the project path and at the domain root.
+Canonical URLs, `hreflang`, `sitemap.xml`, Open Graph, and JSON-LD use `https://funstock.org`. Links inside the pages are relative, so the same files work at the project path and at the domain root.
 
 ## Locales and routes
 
@@ -34,7 +34,7 @@ Canonical URLs, `hreflang`, `sitemap.xml`, Open Graph, and JSON-LD use `https://
 
 ```
 site.config.json              canonical host, empty form endpoint, GA placeholder
-CNAME                         v2.funstock.org
+CNAME                         funstock.org
 .nojekyll                     serve files as-is (no Jekyll)
 robots.txt
 sitemap.xml                   30 URLs plus xhtml hreflang alternates
@@ -73,7 +73,7 @@ Shipped setting (custom domain at the root):
 
 ```json
 {
-  "canonicalOrigin": "https://v2.funstock.org",
+  "canonicalOrigin": "https://funstock.org",
   "pathPrefix": ""
 }
 ```
@@ -91,7 +91,7 @@ To point those absolute SEO URLs at the project Pages host before DNS exists, ch
 python3 scripts/build.py
 ```
 
-Put the original values back before the custom domain is the public host. `customDomain` / the `CNAME` file stays `v2.funstock.org` either way.
+Put `canonicalOrigin` back to `https://funstock.org` and `pathPrefix` back to empty before publishing. `customDomain` / the `CNAME` file stays `funstock.org` either way.
 
 ## Local preview
 
@@ -156,52 +156,14 @@ Case studies are not on the site until the client supplies them. `/cases/` says 
 
 The footer address on every page is exactly `香港新界屯門新平街2號`. Email is `Funstockhk@gmail.com`. The about page also shows the Tuen Mun Industrial Centre office line published on funstock.org. The 10+ / 100+ marketing counts from the old about page are not repeated here.
 
-## GitHub Pages
+## GitHub Pages and DNS
 
-Pages is not on for this repository yet (`GET /repos/funstockhk/funstock-site-v2/pages` returns 404). This checkout cannot change repository settings. After merge, enable it by hand:
-
-1. Add the DNS record in the next section and wait until `dig` answers. Do this before turning Pages on. The `CNAME` file makes GitHub attach `v2.funstock.org`, and the `github.io` URL then redirects there. If DNS is not ready, that redirect fails.
-2. Open **funstockhk/funstock-site-v2 → Settings → Pages**.
-3. Build and deployment: **Deploy from a branch**.
-4. Branch: **main**. Folder: **/ (root)**. Save.
-5. Custom domain: `v2.funstock.org`. The committed `CNAME` file should already fill this in. Save.
-6. When the certificate is ready, turn on **Enforce HTTPS**.
-
-Do not enable this domain on `funstockhk/funstock`, and do not edit that repository.
-
-## DNS for Kevin
-
-Add only this record. Do not change it from this repository, and do not touch production DNS.
-
-| Type | Host / name | Value / target | TTL |
-| --- | --- | --- | --- |
-| CNAME | `v2` | `funstockhk.github.io` | 3600, or Auto |
-
-The fully qualified name is `v2.funstock.org`. Some panels want a trailing dot on the target: `funstockhk.github.io.`
-
-Check:
-
-```bash
-dig CNAME v2.funstock.org +short
-```
-
-Expected: `funstockhk.github.io.`
-
-Leave these alone:
-
-- the apex `funstock.org` (A, AAAA, ALIAS, or ANAME)
-- `www.funstock.org`
-- any record that currently serves the production site
-
-GitHub’s apex A addresses (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) are for a root domain. `v2` is a subdomain and should be a CNAME, not those A records.
-
-If Pages was enabled too early and `https://funstockhk.github.io/funstock-site-v2/` redirects to a broken `https://v2.funstock.org`, wait for DNS, or temporarily clear the custom domain in Pages settings. Clearing it does not change `funstock.org`.
+`funstock.org` is the live custom domain. The committed `CNAME` file is `funstock.org`, and canonical metadata uses `https://funstock.org`. This repository does not change DNS, nameservers, MX, `_dmarc`, or Pages settings. Do not add a `v2.funstock.org` redirect site, and do not delete the existing `v2` DNS record from here.
 
 ## Rollback
 
 - Revert the merge commit on `main`. Pages republishes the branch tip after the next build.
-- To take the site offline: Settings → Pages → source **None**.
-- To keep the files but drop only the hostname: remove `v2.funstock.org` in Pages and delete `CNAME` in a follow-up commit. Deleting the DNS CNAME stops `v2.funstock.org` from resolving. The apex site is a different record and stays up.
+- To take the site offline: Settings → Pages → source **None**. That is a console change, not a commit in this repository.
 
 ## Checks
 
