@@ -244,15 +244,14 @@ class Builder:
         return (
             '<header class="site-header"><div class="wrap header-bar">'
             f'<a class="brand" href="{esc(home)}"><img class="logo" src="{esc(logo)}" alt="趣倉有限公司 FUNSTOCK LIMITED" width="187" height="64" fetchpriority="high"></a>'
-            '<div class="header-end">'
+            + self.render_nav(locale, ui, page_id)
+            + '<div class="header-end">'
             f'<nav class="locale-nav" aria-label="{esc(ui["locale_label"])}"><ul>{"".join(locales)}</ul></nav>'
             f'<a class="btn btn-amber header-cta" href="{esc(contact)}">{esc(ui["header_cta"])}</a>'
             f'<button type="button" class="nav-btn" data-nav-toggle aria-expanded="false" aria-controls="site-nav" '
             f'data-label-open="{esc(ui["menu_open"])}" data-label-close="{esc(ui["menu_close"])}">'
             f'{esc(ui["menu_open"])}</button>'
-            "</div></div>"
-            + self.render_nav(locale, ui, page_id)
-            + "</header>"
+            "</div></div></header>"
         )
 
     def render_footer(self, locale: dict, ui: dict, page_id: str) -> str:
@@ -734,7 +733,7 @@ class Builder:
     def cases(self, locale: dict, ui: dict, page: dict) -> str:
         contact = self.href(locale, "cases", "contact")
         types = "".join(
-            f'<article class="info-card"><h3>{esc(item["title"])}</h3><p>{esc(item["text"])}</p></article>'
+            f'<article class="info-card"><h2>{esc(item["title"])}</h2><p>{esc(item["text"])}</p></article>'
             for item in page["types"]
         )
         inner = (
