@@ -27,6 +27,11 @@ class LinkParser(HTMLParser):
             self.hrefs.append(attr["href"])
         elif tag == "img" and attr.get("src"):
             self.hrefs.append(attr["src"])
+        elif tag == "video":
+            if attr.get("src"):
+                self.hrefs.append(attr["src"])
+            if attr.get("poster"):
+                self.hrefs.append(attr["poster"])
         elif tag == "script" and attr.get("src"):
             self.hrefs.append(attr["src"])
         elif tag == "link" and attr.get("href") and attr.get("rel") in {"stylesheet", "icon"}:

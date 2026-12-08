@@ -222,6 +222,11 @@ def main() -> int:
             fail(errors, f"{public} has {parser.case_cards} case cards")
         if route in ("", "cases") and any(token in text for token in ("案例位", "案例位置", "Case slot", "素材待客戶提供", "Content pending client")):
             fail(errors, f"{public} still advertises empty case slots")
+        if route == "":
+            if "<video" not in text or "funstock-intro.mp4" not in text or "funstock-intro-poster.webp" not in text:
+                fail(errors, f"{public} home is missing the company intro video")
+            if 'playsinline' not in text or 'preload="metadata"' not in text or "controls" not in text:
+                fail(errors, f"{public} intro video is missing controls, playsinline, or metadata preload")
         if route == "contact":
             if set(parser.form_names) != set(FORM_NAMES) or len(parser.form_names) != len(FORM_NAMES):
                 fail(errors, f"{public} form names {parser.form_names}")
@@ -281,7 +286,7 @@ def main() -> int:
     for _public, path, _lang, _route in pages:
         if path.is_file():
             folder = path.parent
-            for match in re.findall(r'(?:href|src)="([^"]+)"', path.read_text(encoding="utf-8")):
+            for match in re.findall(r'(?:href|src|poster)="([^"]+)"', path.read_text(encoding="utf-8")):
                 if match.startswith(("mailto:", "#", "https:", "http:", "javascript:")):
                     continue
                 target = (folder / match.split("#", 1)[0].split("?", 1)[0]).resolve()
