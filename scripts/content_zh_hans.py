@@ -10,6 +10,8 @@ UI = {
     "crumb_label": "面包屑",
     "address_label": "地址",
     "email_label": "邮箱",
+    "address_line": "香港新界屯门新平街2号",
+    "address_locality": "屯门",
     "address_gloss": "",
     "footer_blurb": "趣仓有限公司以香港为窗口，处理消费电子、五金门锁、柔性线路板与跨境电商。",
     "privacy_label": "隐私说明",
@@ -166,7 +168,7 @@ PAGES = {
         "facts": [
             {"label": "英文名称", "value": "FUNSTOCK LIMITED"},
             {"label": "中文名称", "value": "趣仓有限公司"},
-            {"label": "页脚地址", "value": "香港新界屯門新平街2號"},
+            {"label": "页脚地址", "value": "香港新界屯门新平街2号"},
             {"label": "办公室", "value": "香港新界屯门新平街2号屯门工业中心D座4楼4(20)室"},
             {"label": "邮箱", "value": "Funstockhk@gmail.com"},
             {"label": "营业时间", "value": "周一至周五 09:00–18:00（GMT+8）"},
@@ -282,7 +284,7 @@ PAGES = {
         "aside_title": "香港办公室",
         "aside": [
             "邮箱：Funstockhk@gmail.com",
-            "地址：香港新界屯門新平街2號",
+            "地址：香港新界屯门新平街2号",
             "办公室：屯门工业中心 D 座 4 楼 4(20) 室",
             "周一至周五 09:00–18:00（GMT+8）",
         ],
@@ -306,7 +308,7 @@ PAGES = {
         "h1": "隐私说明",
         "lede": "这份说明对应现在这个静态网站实际会碰到的资料，正式文本仍待确认，不是法律意见。",
         "sections": [
-            {"h2": "我们是谁", "paragraphs": ["本站由趣仓有限公司（FUNSTOCK LIMITED）使用。邮箱 Funstockhk@gmail.com，页脚地址是香港新界屯門新平街2號。"]},
+            {"h2": "我们是谁", "paragraphs": ["本站由趣仓有限公司（FUNSTOCK LIMITED）使用。邮箱 Funstockhk@gmail.com，页脚地址是香港新界屯门新平街2号。"]},
             {"h2": "询价表的字段", "paragraphs": ["必填：姓名、公司、国家/地区、邮箱、品类、数量区间、目标市场。选填：WhatsApp、微信、认证要求、交期要求、备注。另会带上 UTM 来源、页面网址与打开页面的时间。另有一个空栏，有内容就不会提交。"]},
             {"h2": "资料会不会上传", "paragraphs": ["收件端点未填写时，表单不会上传。端点写在网站设置里，不写死在页面。本站不建账号，也不把表单写进本地存储。"]},
             {"h2": "分析", "paragraphs": ["分析编号仍是占位符。换成正式编号之前，不会加载 Google 的分析程序。"]},

@@ -10,7 +10,9 @@ UI = {
     "crumb_label": "Breadcrumb",
     "address_label": "Address",
     "email_label": "Email",
-    "address_gloss": "2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong",
+    "address_line": "2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong",
+    "address_locality": "Tuen Mun",
+    "address_gloss": "",
     "footer_blurb": "FUNSTOCK LIMITED works from Hong Kong on consumer electronics, hardware and locks, flexible circuits, and cross-border stores.",
     "privacy_label": "Privacy notes",
     "rights": "FUNSTOCK LIMITED",
@@ -166,7 +168,7 @@ PAGES = {
         "facts": [
             {"label": "English name", "value": "FUNSTOCK LIMITED"},
             {"label": "Chinese name", "value": "趣倉有限公司"},
-            {"label": "Footer address", "value": "香港新界屯門新平街2號"},
+            {"label": "Footer address", "value": "2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong"},
             {"label": "Office", "value": "Flat 4(20), 4/F, Block D, Tuen Mun Industrial Centre, 2 San Ping Circuit, Tuen Mun"},
             {"label": "Email", "value": "Funstockhk@gmail.com"},
             {"label": "Hours", "value": "Monday–Friday 09:00–18:00 (GMT+8)"},
@@ -295,7 +297,7 @@ PAGES = {
         "aside_title": "Hong Kong office",
         "aside": [
             "Email: Funstockhk@gmail.com",
-            "Address: 香港新界屯門新平街2號",
+            "Address: 2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong",
             "Office: Flat 4(20), 4/F, Block D, Tuen Mun Industrial Centre",
             "Monday–Friday 09:00–18:00 (GMT+8)",
         ],
@@ -319,7 +321,7 @@ PAGES = {
         "h1": "Privacy notes",
         "lede": "These notes describe what this static site actually touches. The formal text is still pending and is not legal advice.",
         "sections": [
-            {"h2": "Who we are", "paragraphs": ["This site is used by FUNSTOCK LIMITED (趣倉有限公司). Email Funstockhk@gmail.com. The footer address is 香港新界屯門新平街2號."]},
+            {"h2": "Who we are", "paragraphs": ["This site is used by FUNSTOCK LIMITED (趣倉有限公司). Email Funstockhk@gmail.com. The footer address is 2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong."]},
             {"h2": "Enquiry fields", "paragraphs": ["Required: name, company, country or region, email, category, quantity range, target market. Optional: WhatsApp, WeChat, certifications, lead time, notes. The form also keeps UTM source, the page URL, and the time the page opened. A separate empty field blocks the submit when it is filled in."]},
             {"h2": "Whether data is uploaded", "paragraphs": ["While the intake endpoint is empty, the form does not upload. The endpoint lives in site configuration, not hard-coded in the page. The site has no accounts and does not write the form into local storage."]},
             {"h2": "Analytics", "paragraphs": ["The measurement ID is still a placeholder. Google’s analytics script is not loaded until that ID is replaced."]},
