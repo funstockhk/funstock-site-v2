@@ -1,2 +1,225 @@
-# funstock-site-v2
-FUNSTOCK B2B lead-gen website frontend v2 (preview; static Pages)
+# FUNSTOCK site v2
+
+Static B2B enquiry site for FUNSTOCK LIMITED（趣倉有限公司）. Thirty HTML pages: ten templates in Traditional Chinese, Simplified Chinese, and English. No backend, no secrets, and no build step is required to serve the files already committed in this repository.
+
+## Preview URLs
+
+| Host | URL | When it works |
+| --- | --- | --- |
+| GitHub Pages project path | https://funstockhk.github.io/funstock-site-v2/ | After Pages is enabled from `main` / root, and before a custom domain takes over |
+| Custom domain | https://v2.funstock.org/ | After the DNS record below resolves and GitHub has issued the certificate |
+
+Canonical URLs, `hreflang`, `sitemap.xml`, Open Graph, and JSON-LD use `https://v2.funstock.org`. That host is an assumption until DNS is in place. Links inside the pages are relative, so the same files work at the project path and at the domain root.
+
+## Locales and routes
+
+| Page | Traditional (`lang=zh-Hant`) | Simplified (`/zh-hans/`, `lang=zh-Hans`) | English (`/en/`, `lang=en`) |
+| --- | --- | --- | --- |
+| Home | `/` | `/zh-hans/` | `/en/` |
+| About | `/about/` | `/zh-hans/about/` | `/en/about/` |
+| Consumer electronics | `/products/electronics/` | `/zh-hans/products/electronics/` | `/en/products/electronics/` |
+| Hardware and locks | `/products/hardware/` | `/zh-hans/products/hardware/` | `/en/products/hardware/` |
+| FPC | `/products/fpc/` | `/zh-hans/products/fpc/` | `/en/products/fpc/` |
+| Ecommerce operations | `/ecommerce/` | `/zh-hans/ecommerce/` | `/en/ecommerce/` |
+| Cases | `/cases/` | `/zh-hans/cases/` | `/en/cases/` |
+| Contact / RFQ | `/contact/` | `/zh-hans/contact/` | `/en/contact/` |
+| Thanks | `/thanks/` | `/zh-hans/thanks/` | `/en/thanks/` |
+| Privacy | `/privacy/` | `/zh-hans/privacy/` | `/en/privacy/` |
+
+`x-default` points at the Traditional URL of the same page.
+
+## Directory
+
+```
+site.config.json              canonical host, empty form endpoint, GA placeholder
+CNAME                         v2.funstock.org
+.nojekyll                     serve files as-is (no Jekyll)
+robots.txt
+sitemap.xml                   30 URLs plus xhtml hreflang alternates
+index.html                    Traditional home
+about/  products/  ecommerce/  cases/  contact/  thanks/  privacy/
+zh-hans/                      Simplified mirror
+en/                           English mirror
+assets/css/site.css           shared stylesheet (no Tailwind runtime)
+assets/js/config.js           generated from site.config.json
+assets/js/site.js             menu, form, analytics and WhatsApp stubs
+assets/img/*.webp             labeled placeholders, not product photos
+assets/favicon.svg
+scripts/build.py              regenerates HTML, sitemap, robots, CNAME, config.js
+scripts/content.py            locale bundle
+scripts/content_zh_hant.py
+scripts/content_zh_hans.py
+scripts/content_en.py
+scripts/make_placeholders.py
+scripts/check_static.py
+scripts/check_crawl.py
+scripts/check_browser.py
+```
+
+Tailwind’s CDN script is intentionally not used. It compiles in the browser and would drag the performance score down. Styling is one shared stylesheet.
+
+## Relative links, and the one path setting
+
+Every in-site `href` and `src` is built by `rel_dir()` and `rel_file()` in `scripts/build.py`. Nothing points at `href="/about/"`, which would break under `https://funstockhk.github.io/funstock-site-v2/`.
+
+`site.config.json` has a separate `pathPrefix`. It is applied only to canonical, hreflang, sitemap, Open Graph, and JSON-LD URLs. It is not written into navigation links.
+
+Shipped setting (custom domain at the root):
+
+```json
+{
+  "canonicalOrigin": "https://v2.funstock.org",
+  "pathPrefix": ""
+}
+```
+
+To point those absolute SEO URLs at the project Pages host before DNS exists, change the JSON and rebuild:
+
+```json
+{
+  "canonicalOrigin": "https://funstockhk.github.io",
+  "pathPrefix": "/funstock-site-v2"
+}
+```
+
+```bash
+python3 scripts/build.py
+```
+
+Put the original values back before the custom domain is the public host. `customDomain` / the `CNAME` file stays `v2.funstock.org` either way.
+
+## Local preview
+
+From the repository root:
+
+```bash
+python3 -m http.server 8080
+```
+
+Open http://127.0.0.1:8080/ , http://127.0.0.1:8080/zh-hans/ , and http://127.0.0.1:8080/en/ .
+
+## Add a page
+
+1. Add the route id to `ROUTE_PATH` and `CRUMBS` in `scripts/build.py`. Add a nav item in each `scripts/content_*.py` `UI["nav"]` if it should appear in the menu.
+2. Add the same page key, with a unique title and description, to all three content files. Wire a renderer in `Builder.render_page` if it is not one of the existing templates.
+3. Rebuild and check:
+
+```bash
+python3 scripts/build.py
+python3 scripts/check_static.py
+python3 scripts/check_crawl.py
+```
+
+Commit the regenerated HTML. GitHub Pages serves those files; it does not run the generator.
+
+## Enquiry form
+
+Front end only. `site.config.json` → `formEndpoint` is `""` and is copied into `assets/js/config.js`. **TODO: set the endpoint when one exists. Do not paste an Apps Script URL, API key, or other secret into the repo.**
+
+While the endpoint is empty, a valid submit does not call `fetch`. It opens that locale’s thanks page with `?status=preview` and the page says nothing was uploaded. When an endpoint is set, `site.js` POSTs JSON and opens `?status=sent` only after an HTTP 2xx. The button is disabled on the first accepted submit so a double click does not send twice.
+
+| Field | Name | Required |
+| --- | --- | --- |
+| Name | `name` | yes |
+| Company | `company` | yes |
+| Country / region | `country` | yes |
+| Email | `email` | yes |
+| Category | `category` | yes (`electronics`, `hardware`, `fpc`, `ecommerce`) |
+| Quantity range | `quantity_range` | yes (`sample`, `small`, `regular`, `bulk`, `unknown`) |
+| Target market | `target_market` | yes |
+| WhatsApp | `whatsapp` | no |
+| WeChat | `wechat` | no |
+| Certifications | `certifications` | no |
+| Lead time | `lead_time` | no |
+| Notes | `notes` | no |
+| UTM source | `utm_source` | hidden, from `?utm_source=` |
+| Landing page | `landing_page` | hidden |
+| Opened-at time | `timestamp` | hidden |
+| Honeypot | `website` | hidden; any value blocks submit |
+
+Category links such as “Enquire about FPC” land on `contact/?category=fpc` and the matching option is selected. Validation blocks empty required fields and malformed emails. A submit in the first second, or after the page has been open for more than 12 hours, is rejected. The honeypot is checked before the timer, so a filled honeypot never navigates and never calls `fetch`.
+
+## Analytics and WhatsApp
+
+`gaMeasurementId` is the placeholder `G-XXXXXXXXXX`. `site.js` does not load `gtag.js` until that value is replaced with a real `G-` id. `form_submit` and `whatsapp_click` are pushed to `dataLayer` either way.
+
+`whatsappE164` is empty. The WhatsApp control records `whatsapp_click` and tells the visitor to use email. When a number is set (digits and country code, no `+`), the same control opens `https://wa.me/`.
+
+## What is intentionally blank
+
+Case studies, MOQ, lead times, certifications, and product photos are not invented. Empty cells say:
+
+- Traditional: `請詢價確認` and `素材待客戶提供`
+- Simplified: `请询价确认` and `素材待客户提供`
+- English: `Confirm via RFQ` and `Content pending client`
+
+The footer address on every page is exactly `香港新界屯門新平街2號`. Email is `Funstockhk@gmail.com`. The about page also quotes the longer office line published on funstock.org and marks it pending confirmation. No performance statistics are copied onto this site.
+
+## GitHub Pages
+
+Pages is not on for this repository yet (`GET /repos/funstockhk/funstock-site-v2/pages` returns 404). This checkout cannot change repository settings. After merge, enable it by hand:
+
+1. Add the DNS record in the next section and wait until `dig` answers. Do this before turning Pages on. The `CNAME` file makes GitHub attach `v2.funstock.org`, and the `github.io` URL then redirects there. If DNS is not ready, that redirect fails.
+2. Open **funstockhk/funstock-site-v2 → Settings → Pages**.
+3. Build and deployment: **Deploy from a branch**.
+4. Branch: **main**. Folder: **/ (root)**. Save.
+5. Custom domain: `v2.funstock.org`. The committed `CNAME` file should already fill this in. Save.
+6. When the certificate is ready, turn on **Enforce HTTPS**.
+
+Do not enable this domain on `funstockhk/funstock`, and do not edit that repository.
+
+## DNS for Kevin
+
+Add only this record. Do not change it from this repository, and do not touch production DNS.
+
+| Type | Host / name | Value / target | TTL |
+| --- | --- | --- | --- |
+| CNAME | `v2` | `funstockhk.github.io` | 3600, or Auto |
+
+The fully qualified name is `v2.funstock.org`. Some panels want a trailing dot on the target: `funstockhk.github.io.`
+
+Check:
+
+```bash
+dig CNAME v2.funstock.org +short
+```
+
+Expected: `funstockhk.github.io.`
+
+Leave these alone:
+
+- the apex `funstock.org` (A, AAAA, ALIAS, or ANAME)
+- `www.funstock.org`
+- any record that currently serves the production site
+
+GitHub’s apex A addresses (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) are for a root domain. `v2` is a subdomain and should be a CNAME, not those A records.
+
+If Pages was enabled too early and `https://funstockhk.github.io/funstock-site-v2/` redirects to a broken `https://v2.funstock.org`, wait for DNS, or temporarily clear the custom domain in Pages settings. Clearing it does not change `funstock.org`.
+
+## Rollback
+
+- Revert the merge commit on `main`. Pages republishes the branch tip after the next build.
+- To take the site offline: Settings → Pages → source **None**.
+- To keep the files but drop only the hostname: remove `v2.funstock.org` in Pages and delete `CNAME` in a follow-up commit. Deleting the DNS CNAME stops `v2.funstock.org` from resolving. The apex site is a different record and stays up.
+
+## Checks
+
+```bash
+python3 scripts/check_static.py
+python3 scripts/check_crawl.py
+python3 -m pip install playwright
+python3 scripts/check_browser.py
+```
+
+Browser checks need Google Chrome. Lighthouse, mobile, against a local server:
+
+```bash
+python3 -m http.server 8080
+npx --yes lighthouse http://127.0.0.1:8080/ \
+  --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+  --only-categories=performance,accessibility \
+  --form-factor=mobile \
+  --output=json --output-path=/tmp/lh-home.json
+```
+
+Repeat for `/contact/`, `/products/electronics/`, `/cases/`, `/en/`, and `/zh-hans/`. Run the same command against the live Pages URL after DNS, because a localhost lab score is not the public deployment. Results from this working tree are in `ACCEPTANCE.md`.

@@ -1,0 +1,8 @@
+# Canonical host assumption: https://v2.funstock.org
+# GitHub Pages project URL before the custom domain is attached:
+# https://funstockhk.github.io/funstock-site-v2/
+# In-site links are relative, so the same files serve both hosts.
+User-agent: *
+Allow: /
+
+Sitemap: https://v2.funstock.org/sitemap.xml

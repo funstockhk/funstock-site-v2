@@ -1,0 +1,316 @@
+/* FUNSTOCK front-end behaviour.
+   Form endpoint, GA4 ID, and WhatsApp number come from assets/js/config.js.
+   Leave formEndpoint empty (TODO) until a real endpoint exists. Never put secrets here.
+*/
+(function () {
+  "use strict";
+
+  if (window.__funstockInit) return;
+  window.__funstockInit = true;
+
+  var cfg = window.FUNSTOCK_CONFIG || {};
+  var PLACEHOLDER_GA = "G-XXXXXXXXXX";
+  var MIN_MS = 1000;
+  var MAX_MS = 12 * 60 * 60 * 1000;
+  var loadedAt = Date.now();
+
+  function gaId() {
+    return String(cfg.gaMeasurementId || "").trim();
+  }
+
+  function endpoint() {
+    return String(cfg.formEndpoint || "").trim();
+  }
+
+  function gtag() {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(arguments);
+  }
+
+  window.gtag = window.gtag || gtag;
+
+  function gaReady() {
+    var id = gaId();
+    return /^G-[A-Z0-9]+$/.test(id) && id !== PLACEHOLDER_GA;
+  }
+
+  function loadGa() {
+    if (!gaReady() || window.__funstockGaLoaded) return;
+    window.__funstockGaLoaded = true;
+    var id = gaId();
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    document.head.appendChild(script);
+    gtag("js", new Date());
+    gtag("config", id);
+  }
+
+  function track(name, params) {
+    loadGa();
+    gtag("event", name, params || {});
+  }
+
+  window.FUNSTOCK_TRACK = track;
+  loadGa();
+
+  function queryValue(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name) || "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function initNav() {
+    var btn = document.querySelector("[data-nav-toggle]");
+    var nav = document.getElementById("site-nav");
+    if (!btn || !nav) return;
+    var openLabel = btn.getAttribute("data-label-open") || btn.textContent;
+    var closeLabel = btn.getAttribute("data-label-close") || openLabel;
+
+    function setOpen(open) {
+      nav.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? closeLabel : openLabel;
+    }
+
+    btn.addEventListener("click", function () {
+      setOpen(btn.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setOpen(false);
+    });
+  }
+
+  function initWhatsApp() {
+    var digits = String(cfg.whatsappE164 || "").replace(/\D/g, "");
+    var buttons = document.querySelectorAll("[data-whatsapp]");
+    Array.prototype.forEach.call(buttons, function (el) {
+      el.addEventListener("click", function () {
+        track("whatsapp_click", {
+          event_category: "contact",
+          has_number: digits ? "true" : "false"
+        });
+        if (digits) {
+          window.open("https://wa.me/" + digits, "_blank", "noopener,noreferrer");
+          return;
+        }
+        var parent = el.parentElement;
+        var status = parent ? parent.querySelector("[data-whatsapp-status]") : null;
+        if (!status) status = document.querySelector("[data-whatsapp-status]");
+        if (status) {
+          status.hidden = false;
+          status.textContent = el.getAttribute("data-pending") || "";
+        }
+      });
+    });
+  }
+
+  function initThanks() {
+    var nodes = {
+      sent: document.querySelector("[data-thanks-sent]"),
+      preview: document.querySelector("[data-thanks-preview]"),
+      fallback: document.querySelector("[data-thanks-default]")
+    };
+    if (!nodes.sent && !nodes.preview && !nodes.fallback) return;
+    var status = queryValue("status");
+    var show = "fallback";
+    if (status === "sent" && nodes.sent) show = "sent";
+    else if (status === "preview" && nodes.preview) show = "preview";
+    Object.keys(nodes).forEach(function (key) {
+      if (!nodes[key]) return;
+      nodes[key].hidden = key !== show;
+    });
+  }
+
+  function fieldValue(form, name) {
+    var input = form.querySelector('[name="' + name + '"]');
+    return input ? String(input.value || "").trim() : "";
+  }
+
+  function clearErrors(form) {
+    var invalid = form.querySelectorAll("[aria-invalid]");
+    Array.prototype.forEach.call(invalid, function (el) {
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    });
+    var slots = form.querySelectorAll(".field-error");
+    Array.prototype.forEach.call(slots, function (el) {
+      el.textContent = "";
+    });
+    var banner = form.querySelector("[data-form-error]");
+    if (banner) banner.textContent = "";
+  }
+
+  function markInvalid(input, message) {
+    var wrap = input.closest ? input.closest(".field") : null;
+    var slot = wrap ? wrap.querySelector(".field-error") : null;
+    input.setAttribute("aria-invalid", "true");
+    if (slot) {
+      if (!slot.id) slot.id = input.id + "-error";
+      slot.textContent = message;
+      input.setAttribute("aria-describedby", slot.id);
+    }
+  }
+
+  function initForm() {
+    var form = document.getElementById("rfq-form");
+    if (!form) return;
+    var button = form.querySelector("[data-submit]");
+    var defaultLabel = button ? button.textContent : "";
+
+    var timestamp = form.querySelector('input[name="timestamp"]');
+    var utm = form.querySelector('input[name="utm_source"]');
+    var landing = form.querySelector('input[name="landing_page"]');
+    if (timestamp) timestamp.value = String(loadedAt);
+    if (utm) utm.value = queryValue("utm_source").trim().slice(0, 200);
+    if (landing) {
+      landing.value = String(window.location.href || "").split("#")[0].slice(0, 500);
+    }
+
+    var category = queryValue("category");
+    var select = form.querySelector('select[name="category"]');
+    if (select && category) {
+      Array.prototype.forEach.call(select.options, function (option) {
+        if (option.value === category) select.value = category;
+      });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (form.getAttribute("data-submitting") === "1") return;
+      form.removeAttribute("data-blocked");
+      clearErrors(form);
+
+      var requiredMsg = form.getAttribute("data-msg-required") || "Required";
+      var emailMsg = form.getAttribute("data-msg-email") || "Invalid email";
+      var timeMsg = form.getAttribute("data-msg-timestamp") || "Please wait and try again";
+      var genericMsg = form.getAttribute("data-msg-generic") || "Could not submit";
+      var sending = form.getAttribute("data-msg-submitting") || "...";
+      var firstInvalid = null;
+
+      ["name", "company", "country", "email", "category", "quantity_range", "target_market"].forEach(function (name) {
+        var input = form.querySelector('[name="' + name + '"]');
+        if (!input) return;
+        if (!String(input.value || "").trim()) {
+          markInvalid(input, requiredMsg);
+          if (!firstInvalid) firstInvalid = input;
+        }
+      });
+
+      var email = form.querySelector('[name="email"]');
+      if (email && String(email.value || "").trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email.value).trim())) {
+        markInvalid(email, emailMsg);
+        if (!firstInvalid) firstInvalid = email;
+      }
+
+      if (firstInvalid) {
+        var banner = form.querySelector("[data-form-error]");
+        if (banner) banner.textContent = requiredMsg;
+        firstInvalid.focus();
+        return;
+      }
+
+      var honeypot = form.querySelector('[name="website"]');
+      if (honeypot && String(honeypot.value || "").trim()) {
+        form.setAttribute("data-blocked", "honeypot");
+        return;
+      }
+
+      var stamped = timestamp ? Number(timestamp.value) : NaN;
+      var age = Date.now() - loadedAt;
+      if (!timestamp || !isFinite(stamped) || Math.abs(stamped - loadedAt) > 5000 || age < MIN_MS || age > MAX_MS) {
+        var timeBanner = form.querySelector("[data-form-error]");
+        if (timeBanner) timeBanner.textContent = timeMsg;
+        form.setAttribute("data-blocked", "timestamp");
+        return;
+      }
+
+      form.setAttribute("data-submitting", "1");
+      if (button) {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.textContent = sending;
+      }
+
+      var payload = {
+        name: fieldValue(form, "name"),
+        company: fieldValue(form, "company"),
+        country: fieldValue(form, "country"),
+        email: fieldValue(form, "email"),
+        category: fieldValue(form, "category"),
+        quantity_range: fieldValue(form, "quantity_range"),
+        target_market: fieldValue(form, "target_market"),
+        whatsapp: fieldValue(form, "whatsapp"),
+        wechat: fieldValue(form, "wechat"),
+        certifications: fieldValue(form, "certifications"),
+        lead_time: fieldValue(form, "lead_time"),
+        notes: fieldValue(form, "notes"),
+        utm_source: fieldValue(form, "utm_source"),
+        landing_page: fieldValue(form, "landing_page"),
+        timestamp: fieldValue(form, "timestamp"),
+        website: ""
+      };
+
+      var thanks = form.getAttribute("data-thanks") || "thanks/";
+      var url = endpoint();
+
+      function release() {
+        form.removeAttribute("data-submitting");
+        if (button) {
+          button.disabled = false;
+          button.removeAttribute("aria-busy");
+          button.textContent = defaultLabel;
+        }
+        var failBanner = form.querySelector("[data-form-error]");
+        if (failBanner) failBanner.textContent = genericMsg;
+      }
+
+      function go(status) {
+        track("form_submit", {
+          event_category: "rfq",
+          form_id: "rfq-form",
+          category: payload.category,
+          transport: status
+        });
+        var join = thanks.indexOf("?") >= 0 ? "&" : "?";
+        window.location.assign(thanks + join + "status=" + encodeURIComponent(status));
+      }
+
+      if (!url) {
+        go("preview");
+        return;
+      }
+
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (controller) controller.abort();
+      }, 15000);
+
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      }).then(function (response) {
+        clearTimeout(timer);
+        if (!response.ok) throw new Error("Request failed");
+        go("sent");
+      }).catch(function () {
+        clearTimeout(timer);
+        release();
+      });
+    });
+
+    if (button) button.disabled = false;
+  }
+
+  initNav();
+  initWhatsApp();
+  initThanks();
+  initForm();
+})();
