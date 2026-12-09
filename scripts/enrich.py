@@ -20,8 +20,8 @@ def apply(locale, ui, pages):
 def _hant(ui, pages):
     _nav(ui, "合作方式")
     ui["submit_note"] = "未在頁面列出的規格、認證、起訂量與交期，以書面詢價確認。"
-    pages["thanks"]["preview_text"] = "這次沒有送出詢價，我們沒有收到這份資料。表單尚未接通，請改以電郵寫信到 {email}。"
-    pages["thanks"]["default_text"] = "這個頁面不代表我們已收到詢價。需要聯絡請寫信到 {email}。"
+    pages["thanks"]["preview_text"] = "這次沒有送出詢價，我們沒有收到這份資料。如未收到書面回覆，請電郵 {email}。"
+    pages["thanks"]["default_text"] = "如未收到書面回覆，請電郵 {email}。"
     home = pages["home"]
     home["you_label"] = "你提供"
     home["us_label"] = "我們做"
@@ -237,8 +237,8 @@ def _hans(ui, pages):
     _hant(ui, pages)
     _nav(ui, "合作方式")
     ui["submit_note"] = "未在页面列出的规格、认证、起订量与交期，以书面询价确认。"
-    pages["thanks"]["preview_text"] = "这次没有提交询价，我们没有收到这份资料。表单尚未接通，请改用邮件写到 {email}。"
-    pages["thanks"]["default_text"] = "这个页面不代表我们已收到询价。需要联系请写邮件到 {email}。"
+    pages["thanks"]["preview_text"] = "这次没有提交询价，我们没有收到这份资料。如未收到书面回复，请电邮 {email}。"
+    pages["thanks"]["default_text"] = "如未收到书面回复，请电邮 {email}。"
     # Convert the newly written Traditional blocks with a dedicated simplified overlay
     _hans_overlay(pages)
 
@@ -443,8 +443,8 @@ def _hans_overlay(pages):
 def _en(ui, pages):
     _nav(ui, "How we work")
     ui["submit_note"] = "Specifications, certifications, MOQ, and lead times that are not listed on the page are confirmed in a written enquiry."
-    pages["thanks"]["preview_text"] = "This enquiry was not sent, and we did not receive it. The form is not connected, so please email {email} instead."
-    pages["thanks"]["default_text"] = "This page does not mean we received an enquiry. Email {email} if you need to reach us."
+    pages["thanks"]["preview_text"] = "This enquiry was not sent, and we did not receive it. If you do not receive a written reply, please email {email}."
+    pages["thanks"]["default_text"] = "If you do not receive a written reply, please email {email}."
     home = pages["home"]
     home["you_label"] = "You provide"
     home["us_label"] = "We do"
