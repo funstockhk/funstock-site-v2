@@ -183,7 +183,7 @@ def main() -> int:
 
         page.goto(origin + "/en/contact/", wait_until="domcontentloaded")
         page.wait_for_selector("#rfq-submit:enabled")
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(3200)
         started = time.time()
         page.evaluate(fill_script(""), "")
         page.wait_for_url("**/thanks/?status=preview", timeout=3000)
@@ -205,7 +205,7 @@ def main() -> int:
         page.goto(origin + "/contact/", wait_until="domcontentloaded")
         page.wait_for_selector("#rfq-submit:enabled")
         page.evaluate("(url) => { window.FUNSTOCK_CONFIG.formEndpoint = url; }", intake_url)
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(3200)
         before = POSTS["count"]
         page.evaluate(
             """

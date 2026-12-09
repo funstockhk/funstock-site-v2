@@ -29,7 +29,7 @@ UI = {
     "msg_required": "Please complete every required field.",
     "msg_email": "Enter a valid email address.",
     "msg_timestamp": "Please wait a moment and try again, or reload the page.",
-    "msg_generic": "Could not send. Try again later, or email us directly.",
+    "msg_generic": "Could not send. Please try again or email Funstockhk@gmail.com",
     "choose": "Please choose",
     "noscript": "This form cannot be sent without JavaScript. Email Funstockhk@gmail.com instead.",
     "read_privacy": "Please read the privacy notes before sending.",
