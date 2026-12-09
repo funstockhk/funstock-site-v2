@@ -47,8 +47,12 @@ FORM_NAMES = [
     "utm_source",
     "landing_page",
     "timestamp",
+    "language",
     "website",
 ]
+# Same rule as scripts/build.py: empty is valid, and the only non-empty value
+# is one https Apps Script web app /exec URL. Other secrets stay forbidden.
+APPS_SCRIPT_EXEC = re.compile(r"^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$")
 FORBIDDEN = (
     "https://script.google.com",
     "AIza",
@@ -156,8 +160,51 @@ def configured_host() -> tuple[str, str]:
     return origin + prefix, domain
 
 
+def legacy_with_query(target: str, search: str) -> str:
+    """Same join the legacy redirect script uses. The hash stays after the query."""
+    if not search:
+        return target
+    hash_at = target.find("#")
+    if hash_at >= 0:
+        return target[:hash_at] + search + target[hash_at:]
+    return target + search
+
+
+def endpoint_allowed(value) -> bool:
+    if value is None:
+        return True
+    if not isinstance(value, str):
+        return False
+    value = value.strip()
+    return value == "" or APPS_SCRIPT_EXEC.fullmatch(value) is not None
+
+
+def read_config_js(text: str) -> dict:
+    marker = "window.FUNSTOCK_CONFIG ="
+    start = text.find(marker)
+    if start < 0:
+        raise ValueError("config.js is missing FUNSTOCK_CONFIG")
+    blob = text[start + len(marker) :].strip()
+    if blob.endswith(";"):
+        blob = blob[:-1].strip()
+    return json.loads(blob)
+
+
 def main() -> int:
     errors = []
+    if not endpoint_allowed(""):
+        fail(errors, "empty formEndpoint must stay valid")
+    sample = "https://script.google.com/macros/s/AKfycbExampleDeploymentId/exec"
+    if not endpoint_allowed(sample):
+        fail(errors, "Apps Script /exec URL should be allowed")
+    for bad in (
+        "https://example.com/hook",
+        "https://hooks.slack.com/services/T00/B00/secret",
+        "https://script.google.com/macros/s/AKfycbExampleDeploymentId/dev",
+        "http://script.google.com/macros/s/AKfycbExampleDeploymentId/exec",
+    ):
+        if endpoint_allowed(bad):
+            fail(errors, f"formEndpoint should reject {bad}")
     host, custom_domain = configured_host()
     if not host.startswith("https://"):
         fail(errors, f"canonical host {host!r} is not https")
@@ -281,15 +328,23 @@ def main() -> int:
             fail(errors, f"{public} canonical {canonical} != {expected[lang]}")
 
     config_js = (ROOT / "assets" / "js" / "config.js").read_text(encoding="utf-8")
-    if 'formEndpoint": ""' not in config_js.replace(" ", "") and '"formEndpoint": ""' not in config_js:
-        fail(errors, "formEndpoint is not empty")
     if "G-XXXXXXXXXX" not in config_js:
         fail(errors, "GA placeholder missing")
     if '"whatsappE164": ""' not in config_js:
         fail(errors, "whatsapp number should stay empty")
     site_config = json.loads((ROOT / "site.config.json").read_text(encoding="utf-8"))
-    if site_config.get("formEndpoint") not in ("", None):
-        fail(errors, "site.config.json formEndpoint is not empty")
+    configured = site_config.get("formEndpoint", "")
+    if not endpoint_allowed(configured):
+        fail(errors, "site.config.json formEndpoint must be empty or an https Apps Script /exec URL")
+    try:
+        generated = read_config_js(config_js)
+    except (ValueError, json.JSONDecodeError) as exc:
+        generated = {}
+        fail(errors, f"config.js could not be read: {exc}")
+    if generated.get("formEndpoint", None) != ("" if configured is None else str(configured).strip()):
+        fail(errors, "config.js formEndpoint does not match site.config.json")
+    if "https://script.google.com" in config_js and not str(configured or "").strip():
+        fail(errors, "config.js contains an Apps Script URL while formEndpoint is empty")
     if site_config.get("gaMeasurementId") != "G-XXXXXXXXXX":
         fail(errors, "site.config.json GA id is not the placeholder")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
@@ -308,6 +363,47 @@ def main() -> int:
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     if len(locs) != 30:
         fail(errors, f"sitemap has {len(locs)} urls")
+    legacy = {
+        "products.html": f"{host}/#catalog",
+        "services.html": f"{host}/",
+        "process.html": f"{host}/#paths",
+        "about.html": f"{host}/about/",
+        "contact.html": f"{host}/contact/",
+        "ecommerce.html": f"{host}/ecommerce/",
+        "cases.html": f"{host}/cases/",
+    }
+    for filename, target in legacy.items():
+        page = ROOT / filename
+        if not page.is_file():
+            fail(errors, f"missing legacy redirect {filename}")
+            continue
+        html_text = page.read_text(encoding="utf-8")
+        if target not in html_text:
+            fail(errors, f"{filename} does not name {target}")
+        if f'rel="canonical" href="{target}"' not in html_text:
+            fail(errors, f"{filename} canonical is not {target}")
+        if 'name="robots" content="noindex"' not in html_text:
+            fail(errors, f"{filename} missing noindex")
+        if f'http-equiv="refresh" content="0; url={target}"' not in html_text:
+            fail(errors, f"{filename} missing meta refresh")
+        if "window.location.replace" not in html_text or "window.location.search" not in html_text:
+            fail(errors, f"{filename} does not keep the query string")
+        if 'target.slice(0, hashAt) + search + target.slice(hashAt)' not in html_text:
+            fail(errors, f"{filename} would drop the query string in front of a hash")
+    for filename in legacy:
+        if any(loc.endswith("/" + filename) or loc.endswith(filename) for loc in locs):
+            fail(errors, f"sitemap loc includes {filename}")
+    home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+    if 'http-equiv="refresh"' in home_html:
+        fail(errors, "index.html is a redirect; it must stay the homepage")
+    if 'id="catalog"' not in home_html:
+        fail(errors, "homepage is missing id=catalog")
+    if 'id="paths"' not in home_html:
+        fail(errors, "homepage is missing id=paths on the two delivery paths")
+    if legacy_with_query(f"{host}/#catalog", "?keep=1") != f"{host}/?keep=1#catalog":
+        fail(errors, "query string would not stay in front of #catalog")
+    if legacy_with_query(f"{host}/about/", "?keep=1") != f"{host}/about/?keep=1":
+        fail(errors, "query string would not stay on /about/")
     if sitemap.count('hreflang="zh-Hant"') != 30 or sitemap.count('hreflang="x-default"') != 30:
         fail(errors, "sitemap hreflang alternates incomplete")
     for _public, path, _lang, _route in pages:

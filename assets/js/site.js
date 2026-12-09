@@ -1,7 +1,7 @@
 /* FUNSTOCK front-end behaviour.
    Form endpoint, GA4 ID, and WhatsApp number come from assets/js/config.js.
    Leave formEndpoint empty (TODO) until a real endpoint exists. Never put secrets here.
-   An empty or placeholder whatsappE164 hides WhatsApp controls instead of showing a tip.
+   An empty or stand-in whatsappE164 hides WhatsApp controls instead of showing a tip.
 */
 (function () {
   "use strict";
@@ -11,8 +11,9 @@
 
   var cfg = window.FUNSTOCK_CONFIG || {};
   var PLACEHOLDER_GA = "G-XXXXXXXXXX";
-  var MIN_MS = 1000;
+  var MIN_MS = 3000;
   var MAX_MS = 12 * 60 * 60 * 1000;
+  var SUBMIT_TIMEOUT_MS = 8000;
   var loadedAt = Date.now();
 
   function gaId() {
@@ -282,6 +283,8 @@
         utm_source: fieldValue(form, "utm_source"),
         landing_page: fieldValue(form, "landing_page"),
         timestamp: fieldValue(form, "timestamp"),
+        language: fieldValue(form, "language") || (document.documentElement.lang || ""),
+        user_agent: String((navigator && navigator.userAgent) || "").slice(0, 500),
         website: ""
       };
 
@@ -318,12 +321,15 @@
       var controller = typeof AbortController === "function" ? new AbortController() : null;
       var timer = setTimeout(function () {
         if (controller) controller.abort();
-      }, 15000);
+      }, SUBMIT_TIMEOUT_MS);
 
+      // text/plain keeps the Apps Script call a simple CORS request. The web app
+      // still reads JSON from the body. Redirect only on HTTP 2xx and {"ok":true}:
+      // Apps Script returns HTTP 200 with {"ok":false} when it refuses a post.
       fetch(url, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "text/plain;charset=utf-8",
           Accept: "application/json"
         },
         body: JSON.stringify(payload),
@@ -331,6 +337,15 @@
       }).then(function (response) {
         clearTimeout(timer);
         if (!response.ok) throw new Error("Request failed");
+        return response.text();
+      }).then(function (text) {
+        var body = {};
+        try {
+          body = JSON.parse(text);
+        } catch (err) {
+          body = {};
+        }
+        if (!body || body.ok !== true) throw new Error("Request failed");
         go("sent");
       }).catch(function () {
         clearTimeout(timer);
