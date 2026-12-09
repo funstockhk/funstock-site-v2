@@ -610,7 +610,7 @@ class Builder:
             f'<h2>{esc(page["services_title"])}</h2></div><div class="grid-3">{services}</div></section>'
             f'<section class="section band-paper"><div class="section-head"><p class="kicker">{esc(page["platforms_kicker"])}</p>'
             f'<h2>{esc(page["platforms_title"])}</h2></div><div class="grid-4">{platforms}</div></section>'
-            f'<section class="section"><div class="section-head"><p class="kicker">{esc(page["process_kicker"])}</p>'
+            f'<section class="section" id="paths"><div class="section-head"><p class="kicker">{esc(page["process_kicker"])}</p>'
             f'<h2>{esc(page["process_title"])}</h2></div><div class="process-grid">'
             f'<div class="process-col"><h3>{esc(page["trade_title"])}</h3><ol class="steps">{steps(page["trade_steps"], False)}</ol>'
             + fold(page["detail_label"], f'<ol class="steps">{steps(page["trade_steps"], True)}</ol>')
@@ -1167,6 +1167,67 @@ def write_robots(config: dict) -> None:
     (ROOT / "robots.txt").write_text(text, encoding="utf-8")
 
 
+# Old root HTML paths. GitHub Pages cannot send a 301, so each file is a static
+# stand-in. index.html is not in this list: Pages serves it as the homepage.
+LEGACY_REDIRECTS = (
+    ("products.html", "/", "catalog"),
+    ("services.html", "/", ""),
+    ("process.html", "/", "paths"),
+    ("about.html", "/about/", ""),
+    ("contact.html", "/contact/", ""),
+    ("ecommerce.html", "/ecommerce/", ""),
+    ("cases.html", "/cases/", ""),
+)
+
+
+def legacy_target(config: dict, path: str, fragment: str) -> str:
+    origin = config["canonicalOrigin"] + config["pathPrefix"]
+    target = origin + path
+    if fragment:
+        target += "#" + fragment
+    return target
+
+
+def render_legacy_redirect(target: str) -> str:
+    literal = json.dumps(target, ensure_ascii=False)
+    return (
+        "<!DOCTYPE html>\n"
+        '<html lang="zh-Hant">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="robots" content="noindex">\n'
+        f'<link rel="canonical" href="{esc(target)}">\n'
+        f'<meta http-equiv="refresh" content="0; url={esc(target)}">\n'
+        "<title>趣倉有限公司</title>\n"
+        "<script>\n"
+        "(function () {\n"
+        f"  var target = {literal};\n"
+        '  var search = window.location.search || "";\n'
+        "  if (search) {\n"
+        '    var hashAt = target.indexOf("#");\n'
+        "    if (hashAt >= 0) target = target.slice(0, hashAt) + search + target.slice(hashAt);\n"
+        "    else target = target + search;\n"
+        "  }\n"
+        "  window.location.replace(target);\n"
+        "})();\n"
+        "</script>\n"
+        "</head>\n"
+        "<body>\n"
+        f'<p><a href="{esc(target)}">趣倉有限公司</a></p>\n'
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def write_legacy_redirects(config: dict) -> None:
+    for filename, path, fragment in LEGACY_REDIRECTS:
+        target = legacy_target(config, path, fragment)
+        text = render_legacy_redirect(target)
+        guard_output(text, filename)
+        (ROOT / filename).write_text(text, encoding="utf-8")
+
+
 def write_cname(config: dict) -> None:
     domain = config.get("customDomain", "").strip()
     path = ROOT / "CNAME"
@@ -1248,6 +1309,7 @@ def main() -> None:
     write_sitemap(config)
     write_robots(config)
     write_cname(config)
+    write_legacy_redirects(config)
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Wrote {count} pages, 404.html, sitemap, robots, CNAME, and assets/js/config.js")
 

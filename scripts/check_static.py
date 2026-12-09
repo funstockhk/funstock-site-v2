@@ -156,6 +156,16 @@ def configured_host() -> tuple[str, str]:
     return origin + prefix, domain
 
 
+def legacy_with_query(target: str, search: str) -> str:
+    """Same join the legacy redirect script uses. The hash stays after the query."""
+    if not search:
+        return target
+    hash_at = target.find("#")
+    if hash_at >= 0:
+        return target[:hash_at] + search + target[hash_at:]
+    return target + search
+
+
 def main() -> int:
     errors = []
     host, custom_domain = configured_host()
@@ -308,6 +318,47 @@ def main() -> int:
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     if len(locs) != 30:
         fail(errors, f"sitemap has {len(locs)} urls")
+    legacy = {
+        "products.html": f"{host}/#catalog",
+        "services.html": f"{host}/",
+        "process.html": f"{host}/#paths",
+        "about.html": f"{host}/about/",
+        "contact.html": f"{host}/contact/",
+        "ecommerce.html": f"{host}/ecommerce/",
+        "cases.html": f"{host}/cases/",
+    }
+    for filename, target in legacy.items():
+        page = ROOT / filename
+        if not page.is_file():
+            fail(errors, f"missing legacy redirect {filename}")
+            continue
+        html_text = page.read_text(encoding="utf-8")
+        if target not in html_text:
+            fail(errors, f"{filename} does not name {target}")
+        if f'rel="canonical" href="{target}"' not in html_text:
+            fail(errors, f"{filename} canonical is not {target}")
+        if 'name="robots" content="noindex"' not in html_text:
+            fail(errors, f"{filename} missing noindex")
+        if f'http-equiv="refresh" content="0; url={target}"' not in html_text:
+            fail(errors, f"{filename} missing meta refresh")
+        if "window.location.replace" not in html_text or "window.location.search" not in html_text:
+            fail(errors, f"{filename} does not keep the query string")
+        if 'target.slice(0, hashAt) + search + target.slice(hashAt)' not in html_text:
+            fail(errors, f"{filename} would drop the query string in front of a hash")
+    for filename in legacy:
+        if any(loc.endswith("/" + filename) or loc.endswith(filename) for loc in locs):
+            fail(errors, f"sitemap loc includes {filename}")
+    home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+    if 'http-equiv="refresh"' in home_html:
+        fail(errors, "index.html is a redirect; it must stay the homepage")
+    if 'id="catalog"' not in home_html:
+        fail(errors, "homepage is missing id=catalog")
+    if 'id="paths"' not in home_html:
+        fail(errors, "homepage is missing id=paths on the two delivery paths")
+    if legacy_with_query(f"{host}/#catalog", "?keep=1") != f"{host}/?keep=1#catalog":
+        fail(errors, "query string would not stay in front of #catalog")
+    if legacy_with_query(f"{host}/about/", "?keep=1") != f"{host}/about/?keep=1":
+        fail(errors, "query string would not stay on /about/")
     if sitemap.count('hreflang="zh-Hant"') != 30 or sitemap.count('hreflang="x-default"') != 30:
         fail(errors, "sitemap hreflang alternates incomplete")
     for _public, path, _lang, _route in pages:
