@@ -1,7 +1,7 @@
 /* FUNSTOCK front-end behaviour.
    Form endpoint, GA4 ID, and WhatsApp number come from assets/js/config.js.
    Leave formEndpoint empty (TODO) until a real endpoint exists. Never put secrets here.
-   An empty or placeholder whatsappE164 hides WhatsApp controls instead of showing a tip.
+   An empty or stand-in whatsappE164 hides WhatsApp controls instead of showing a tip.
 */
 (function () {
   "use strict";
