@@ -45,6 +45,8 @@ en/                           English mirror
 assets/css/site.css           shared stylesheet (no Tailwind runtime)
 assets/js/config.js           generated from site.config.json
 assets/js/site.js             menu, form, analytics and WhatsApp stubs
+gas/Code.gs                   Apps Script source for the enquiry Sheet (not deployed)
+gas/SETUP.md                  bind the Sheet, deploy, and revoke the web app
 assets/img/*.webp             public photos from funstock.org, plus hero.webp
 assets/video/funstock-intro.mp4
 assets/video/funstock-intro-poster.webp
@@ -119,9 +121,9 @@ Commit the regenerated HTML. GitHub Pages serves those files; it does not run th
 
 ## Enquiry form
 
-Front end only. `site.config.json` → `formEndpoint` is `""` and is copied into `assets/js/config.js`. **TODO: set the endpoint when one exists. Do not paste an Apps Script URL, API key, or other secret into the repo.**
+`site.config.json` → `formEndpoint` is copied into `assets/js/config.js`. Leave it `""` until Funstockhk deploys the Apps Script web app and pastes that `/exec` URL. Empty is the unset state. Do not invent a URL. The Sheet id stays in Apps Script properties, not in this repo. See `gas/SETUP.md`.
 
-While the endpoint is empty, a valid submit does not call `fetch`. It opens that locale’s thanks page with `?status=preview` and the page says nothing was uploaded. When an endpoint is set, `site.js` POSTs JSON and opens `?status=sent` only after an HTTP 2xx. The button is disabled on the first accepted submit so a double click does not send twice.
+While the endpoint is empty, a valid submit does not call `fetch` and does not open `thanks/?status=sent`. It opens that locale’s thanks page with `?status=preview`. When an endpoint is set, `site.js` POSTs the JSON body as `text/plain` (so Apps Script does not need a CORS preflight). The button shows the sending label and `aria-busy`. The thanks page opens with `?status=sent` only after HTTP 2xx and `{"ok":true}`. A non-2xx response, a body that is not `{"ok":true}`, or an 8 second timeout stays on the form and shows the failure line for that language. The button is disabled on the first accepted submit so a double click does not send twice.
 
 | Field | Name | Required |
 | --- | --- | --- |
@@ -140,9 +142,10 @@ While the endpoint is empty, a valid submit does not call `fetch`. It opens that
 | UTM source | `utm_source` | hidden, from `?utm_source=` |
 | Landing page | `landing_page` | hidden |
 | Opened-at time | `timestamp` | hidden |
+| Language | `language` | hidden; `zh-Hant`, `zh-Hans`, or `en` |
 | Honeypot | `website` | hidden; any value blocks submit |
 
-Category links such as “Enquire about FPC” land on `contact/?category=fpc` and the matching option is selected. Validation blocks empty required fields and malformed emails. A submit in the first second, or after the page has been open for more than 12 hours, is rejected. The honeypot is checked before the timer, so a filled honeypot never navigates and never calls `fetch`.
+Category links such as “Enquire about FPC” land on `contact/?category=fpc` and the matching option is selected. Validation blocks empty required fields and malformed emails. A submit in the first 3 seconds, or after the page has been open for more than 12 hours, is rejected. The honeypot is checked before the timer, so a filled honeypot never navigates and never calls `fetch`. The browser also sends `user_agent` from `navigator.userAgent`. It does not send an IP address. `gas/Code.gs` leaves `ip_hash` empty because a web app cannot read the visitor IP, and it rate-limits by email and by a deployment-wide counter instead of by IP.
 
 ## Analytics and WhatsApp
 
