@@ -159,6 +159,22 @@ Case studies are not on the site until the client supplies them. `/cases/` says 
 
 The footer address on every page is exactly `香港新界屯門新平街2號`. Email is `Funstockhk@gmail.com`. The about page also shows the Tuen Mun Industrial Centre office line published on funstock.org. The 10+ / 100+ marketing counts from the old about page are not repeated here.
 
+## Old HTML paths
+
+GitHub Pages does not send a 301. These root files are static stand-ins: meta refresh, a canonical URL on the new page, `noindex`, and `location.replace` that keeps the query string. They are not in `sitemap.xml`.
+
+| Old path | New page |
+| --- | --- |
+| `/products.html` | `/#catalog` |
+| `/services.html` | `/` |
+| `/process.html` | `/#paths` |
+| `/about.html` | `/about/` |
+| `/contact.html` | `/contact/` |
+| `/ecommerce.html` | `/ecommerce/` |
+| `/cases.html` | `/cases/` |
+
+`/products.html` does not point at `/products/`. There is no `products/index.html`, and the product tiles on the homepage use `id="catalog"`. The two delivery paths had no id, so that section now uses `id="paths"`. `/index.html` is not a redirect file: GitHub Pages serves `index.html` as the homepage, and replacing it would remove the home page.
+
 ## GitHub Pages and DNS
 
 `funstock.org` is the live custom domain. The committed `CNAME` file is `funstock.org`, and canonical metadata uses `https://funstock.org`. This repository does not change DNS, nameservers, MX, `_dmarc`, or Pages settings. Do not add a `v2.funstock.org` redirect site, and do not delete the existing `v2` DNS record from here.
