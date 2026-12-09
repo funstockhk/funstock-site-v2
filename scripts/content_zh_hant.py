@@ -29,7 +29,7 @@ UI = {
     "msg_required": "請填寫所有必填欄。",
     "msg_email": "請輸入有效電郵。",
     "msg_timestamp": "請稍候再送出，或重新整理頁面後再試。",
-    "msg_generic": "未能送出。請稍後再試，或直接電郵我們。",
+    "msg_generic": "送出失敗，請重試或電郵 Funstockhk@gmail.com",
     "choose": "請選擇",
     "noscript": "沒有 JavaScript 時不能在此頁送出。請直接電郵 Funstockhk@gmail.com。",
     "read_privacy": "送出前請閱讀私隱說明。",

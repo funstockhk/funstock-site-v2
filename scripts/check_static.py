@@ -47,8 +47,12 @@ FORM_NAMES = [
     "utm_source",
     "landing_page",
     "timestamp",
+    "language",
     "website",
 ]
+# Same rule as scripts/build.py: empty is valid, and the only non-empty value
+# is one https Apps Script web app /exec URL. Other secrets stay forbidden.
+APPS_SCRIPT_EXEC = re.compile(r"^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$")
 FORBIDDEN = (
     "https://script.google.com",
     "AIza",
@@ -156,8 +160,41 @@ def configured_host() -> tuple[str, str]:
     return origin + prefix, domain
 
 
+def endpoint_allowed(value) -> bool:
+    if value is None:
+        return True
+    if not isinstance(value, str):
+        return False
+    value = value.strip()
+    return value == "" or APPS_SCRIPT_EXEC.fullmatch(value) is not None
+
+
+def read_config_js(text: str) -> dict:
+    marker = "window.FUNSTOCK_CONFIG ="
+    start = text.find(marker)
+    if start < 0:
+        raise ValueError("config.js is missing FUNSTOCK_CONFIG")
+    blob = text[start + len(marker) :].strip()
+    if blob.endswith(";"):
+        blob = blob[:-1].strip()
+    return json.loads(blob)
+
+
 def main() -> int:
     errors = []
+    if not endpoint_allowed(""):
+        fail(errors, "empty formEndpoint must stay valid")
+    sample = "https://script.google.com/macros/s/AKfycbExampleDeploymentId/exec"
+    if not endpoint_allowed(sample):
+        fail(errors, "Apps Script /exec URL should be allowed")
+    for bad in (
+        "https://example.com/hook",
+        "https://hooks.slack.com/services/T00/B00/secret",
+        "https://script.google.com/macros/s/AKfycbExampleDeploymentId/dev",
+        "http://script.google.com/macros/s/AKfycbExampleDeploymentId/exec",
+    ):
+        if endpoint_allowed(bad):
+            fail(errors, f"formEndpoint should reject {bad}")
     host, custom_domain = configured_host()
     if not host.startswith("https://"):
         fail(errors, f"canonical host {host!r} is not https")
@@ -281,15 +318,23 @@ def main() -> int:
             fail(errors, f"{public} canonical {canonical} != {expected[lang]}")
 
     config_js = (ROOT / "assets" / "js" / "config.js").read_text(encoding="utf-8")
-    if 'formEndpoint": ""' not in config_js.replace(" ", "") and '"formEndpoint": ""' not in config_js:
-        fail(errors, "formEndpoint is not empty")
     if "G-XXXXXXXXXX" not in config_js:
         fail(errors, "GA placeholder missing")
     if '"whatsappE164": ""' not in config_js:
         fail(errors, "whatsapp number should stay empty")
     site_config = json.loads((ROOT / "site.config.json").read_text(encoding="utf-8"))
-    if site_config.get("formEndpoint") not in ("", None):
-        fail(errors, "site.config.json formEndpoint is not empty")
+    configured = site_config.get("formEndpoint", "")
+    if not endpoint_allowed(configured):
+        fail(errors, "site.config.json formEndpoint must be empty or an https Apps Script /exec URL")
+    try:
+        generated = read_config_js(config_js)
+    except (ValueError, json.JSONDecodeError) as exc:
+        generated = {}
+        fail(errors, f"config.js could not be read: {exc}")
+    if generated.get("formEndpoint", None) != ("" if configured is None else str(configured).strip()):
+        fail(errors, "config.js formEndpoint does not match site.config.json")
+    if "https://script.google.com" in config_js and not str(configured or "").strip():
+        fail(errors, "config.js contains an Apps Script URL while formEndpoint is empty")
     if site_config.get("gaMeasurementId") != "G-XXXXXXXXXX":
         fail(errors, "site.config.json GA id is not the placeholder")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
