@@ -184,12 +184,15 @@ def main() -> int:
         page.goto(origin + "/en/contact/", wait_until="domcontentloaded")
         page.wait_for_selector("#rfq-submit:enabled")
         page.wait_for_timeout(3200)
-        started = time.time()
         page.evaluate(fill_script(""), "")
-        page.wait_for_url("**/thanks/?status=preview", timeout=3000)
-        elapsed = time.time() - started
-        if elapsed >= 3:
-            failures.append(f"thanks navigation took {elapsed:.2f}s")
+        page.wait_for_timeout(400)
+        if "thanks" in page.url:
+            failures.append(f"empty endpoint navigated to {page.url}")
+        empty_error = page.locator("[data-form-error]").inner_text()
+        if empty_error != "Could not send. Please try again or email Funstockhk@gmail.com":
+            failures.append(f"empty endpoint failure copy: {empty_error}")
+
+        page.goto(origin + "/en/thanks/?status=preview", wait_until="domcontentloaded")
         preview = page.locator("[data-thanks-preview]")
         if preview.get_attribute("hidden") is not None:
             failures.append("preview thanks message stayed hidden")
@@ -201,6 +204,17 @@ def main() -> int:
         heading = page.locator("h1").inner_text().lower()
         if "received" in heading or "confirmation" in heading or heading == "enquiry sent":
             failures.append(f"thanks heading implies receipt: {heading}")
+        if page.locator("[data-thanks-kicker]").evaluate("el => (el.textContent || '').trim()") != "Not sent":
+            failures.append("preview kicker is not Not sent")
+
+        page.goto(origin + "/thanks/?status=sent", wait_until="domcontentloaded")
+        manual = page.locator("main").inner_text()
+        if "已送出" in manual:
+            failures.append("manual status=sent shows 已送出")
+        if page.locator("[data-thanks-kicker]").evaluate("el => (el.textContent || '').trim()") != "未送出":
+            failures.append("manual status=sent kicker is not 未送出")
+        if page.locator("h1").inner_text() == "已收到":
+            failures.append("manual status=sent used the success heading")
 
         page.goto(origin + "/contact/", wait_until="domcontentloaded")
         page.wait_for_selector("#rfq-submit:enabled")
@@ -227,6 +241,8 @@ def main() -> int:
         )
         page.wait_for_url("**/thanks/?status=sent", timeout=3000)
         page.wait_for_timeout(500)
+        if page.locator("h1").inner_text() != "已收到" or page.locator("[data-thanks-kicker]").evaluate("el => (el.textContent || '').trim()") != "已收到":
+            failures.append("successful submit kicker and heading are not both 已收到")
         if POSTS["count"] - before != 1:
             failures.append(f"double submit produced {POSTS['count'] - before} requests")
 

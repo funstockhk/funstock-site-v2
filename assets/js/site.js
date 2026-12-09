@@ -133,6 +133,22 @@
     });
   }
 
+  var SENT_FLAG = "funstock-enquiry-sent";
+
+  function rememberSent() {
+    try {
+      sessionStorage.setItem(SENT_FLAG, "1");
+    } catch (err) {}
+  }
+
+  function sentWasReal() {
+    try {
+      return sessionStorage.getItem(SENT_FLAG) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
   function initThanks() {
     var nodes = {
       sent: document.querySelector("[data-thanks-sent]"),
@@ -142,12 +158,19 @@
     if (!nodes.sent && !nodes.preview && !nodes.fallback) return;
     var status = queryValue("status");
     var show = "fallback";
-    if (status === "sent" && nodes.sent) show = "sent";
-    else if (status === "preview" && nodes.preview) show = "preview";
+    // A crafted ?status=sent URL has no flag from this tab's successful submit.
+    // Show the same preview state as an unsent visit, so the heading does not say it was sent.
+    if (status === "sent" && sentWasReal() && nodes.sent) show = "sent";
+    else if ((status === "preview" || status === "sent") && nodes.preview) show = "preview";
     Object.keys(nodes).forEach(function (key) {
       if (!nodes[key]) return;
       nodes[key].hidden = key !== show;
     });
+    var kicker = document.querySelector("[data-thanks-kicker]");
+    if (kicker) {
+      var kickerLabel = show === "sent" ? kicker.getAttribute("data-kicker-sent") : kicker.getAttribute("data-kicker-preview");
+      if (kickerLabel) kicker.textContent = kickerLabel;
+    }
     var heading = document.querySelector("[data-thanks-heading]");
     if (show === "sent" && heading) {
       var sentHeading = heading.getAttribute("data-sent-heading");
@@ -303,6 +326,7 @@
       }
 
       function go(status) {
+        if (status === "sent") rememberSent();
         track("form_submit", {
           event_category: "rfq",
           form_id: "rfq-form",
@@ -314,7 +338,7 @@
       }
 
       if (!url) {
-        go("preview");
+        release();
         return;
       }
 
