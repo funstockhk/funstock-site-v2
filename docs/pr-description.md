@@ -1,3 +1,7 @@
+③④⑤通过；
+①②内容级通过、结构级不通过；
+结构问题见 docs/structure-diff.md。
+
 # B1 脚手架 + B2 后台配置化（第 1–2 步）
 
 不合并。不开线上。不改 CNAME、DNS、GitHub Pages 设置，不部署 Apps Script，不填 formEndpoint，不改客户数据，不删旧文件。天鼎仓只读，没有推送。
