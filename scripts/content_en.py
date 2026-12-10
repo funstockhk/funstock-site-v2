@@ -150,6 +150,62 @@ PAGES = {
             {"title": "Review", "text": "Look at the month’s numbers and adjust the mix."},
         ],
         "footnote": "Specifications, certifications, MOQ, and lead times that are not listed on the page are confirmed in a written enquiry.",
+        "expo_kicker": "Exhibitions & Markets",
+        "expo_title": "Recent exhibitions and markets",
+        "expo_labels": {"name": "Exhibition", "when": "Dates", "products": "Products", "market": "Market note"},
+        "expo_columns": [
+            {
+                "title": "Hong Kong",
+                "items": [
+                    {
+                        "name": "Hong Kong Electronics Fair (Autumn) / electronicAsia",
+                        "when": "13–16 October 2026, Hong Kong Convention and Exhibition Centre",
+                        "products": "Consumer electronics; electronicAsia has a PCB and flexible-circuit zone",
+                        "market": "HKTDC closing news: over four days the two fairs drew more than 61,000 buyers from 141 countries and regions.",
+                    },
+                    {
+                        "name": "Global Sources Hong Kong Shows",
+                        "when": "Phase 1: 11–14 April 2027\nPhase 2: 18–21 April 2027\nAsiaWorld-Expo",
+                        "products": "Consumer electronics, wearables, and mobile accessories",
+                        "market": "The organiser describes a sourcing fair for shelf-ready consumer electronics and mobile accessories. Buyer count not yet confirmed.",
+                    },
+                ],
+            },
+            {
+                "title": "Southeast Asia",
+                "items": [
+                    {
+                        "name": "China E-Commerce Industry (Vietnam) Expo",
+                        "when": "9–11 December 2026, SKYEXPO, Ho Chi Minh City",
+                        "products": "Cross-border assortment and consumer electronics",
+                        "market": "The organiser describes China–Vietnam e-commerce cooperation, assortment, and supply-chain matching. Attendance and transaction totals not yet confirmed.",
+                    },
+                    {
+                        "name": "Global Sourcing Fair Vietnam",
+                        "when": "22–24 April 2027, SECC, Ho Chi Minh City",
+                        "products": "Consumer electronics",
+                        "market": "The organiser describes an international sourcing fair for shelf-ready consumer goods, for manufacturers in Vietnam and Asia.",
+                    },
+                ],
+            },
+            {
+                "title": "Europe and the US",
+                "items": [
+                    {
+                        "name": "CES 2027",
+                        "when": "6–9 January 2027, Las Vegas, United States",
+                        "products": "Consumer electronics, wearables, and audio",
+                        "market": "The organiser has confirmed the January 2027 dates. Exhibitor and visitor counts not yet confirmed.",
+                    },
+                    {
+                        "name": "IFA 2026",
+                        "when": "4–8 September 2026, Berlin, Germany",
+                        "products": "Consumer electronics, audio, and wearables",
+                        "market": "Closing news: about 240,000 visitors from 155 countries, and more than 2,000 exhibitors.",
+                    },
+                ],
+            },
+        ],
         "cta_title": "Tell us the category and the market",
         "cta_text": "An RFQ is the fastest next step. Company, market, and a quantity band are enough to start.",
         "cta_label": "Start an RFQ",

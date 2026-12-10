@@ -411,6 +411,31 @@ ol.flow-engineer .num { background: var(--navy); border-radius: 4px; }
 .faq { border-top: 1px solid var(--line); }
 .faq summary { cursor: pointer; font-weight: 700; color: var(--navy); padding: 0.7rem 0; min-height: 44px; display: flex; align-items: center; }
 .faq p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.9375rem; }
+
+.expo-preview { padding: 1.8rem 0 0.4rem; }
+.expo-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.expo-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.05rem 1.15rem 0.9rem; }
+.expo-card h3 { margin: 0 0 0.75rem; color: var(--navy); font-size: 1.15rem; }
+.expo-card p { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.7rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.expo-card strong { color: var(--navy); font-weight: 700; }
+.expo-card span { color: var(--navy); }
+.expo-item + .expo-item { margin-top: 0.7rem; padding-top: 0.55rem; border-top: 2px solid var(--line); }
+.bottom-rich { padding: 0.6rem 0 1.6rem; }
+.bottom-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.bottom-stack { display: grid; gap: 1rem; }
+.bottom-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.15rem 1.2rem 1rem; }
+.bottom-card h2 { font-size: 1.2rem; margin: 0 0 0.65rem; color: var(--navy); }
+.bottom-card .faq-static { border-top: 1px solid var(--line); padding: 0.55rem 0 0.2rem; }
+.bottom-card .faq-static h3 { font-size: 1rem; margin: 0 0 0.15rem; color: var(--navy); }
+.bottom-card .faq-static p { margin: 0 0 0.35rem; color: var(--muted); font-size: 0.94rem; }
+.bottom-card .plain-list { margin: 0; }
+.bottom-card .prose p { margin: 0; color: var(--muted); }
+@media (min-width: 900px) {
+  .expo-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .bottom-grid { grid-template-columns: 0.95fr 1.15fr; align-items: stretch; }
+  .bottom-stack { grid-template-rows: auto 1fr; }
+  .bottom-stack .bottom-card:last-child { height: 100%; }
+}
 .pack { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1rem 0.4rem; }
 .pack.featured { border-color: var(--teal); box-shadow: 0 10px 24px rgba(14, 159, 150, 0.15); }
 .pack .flag { color: var(--teal); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }

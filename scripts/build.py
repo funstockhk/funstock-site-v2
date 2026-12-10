@@ -248,6 +248,32 @@ def fold(summary: str, body: str) -> str:
     return f'<details class="fold"><summary>{esc(summary)}</summary><div class="fold-body">{body}</div></details>'
 
 
+def render_expo(page: dict) -> str:
+    labels = page["expo_labels"]
+    columns = []
+    for column in page["expo_columns"]:
+        items = []
+        for item in column["items"]:
+            rows = []
+            for key in ("name", "when", "products", "market"):
+                if key == "when":
+                    value = "<br>".join(esc(line) for line in str(item[key]).split("\n"))
+                else:
+                    value = esc(item[key])
+                rows.append(f"<p><strong>{esc(labels[key])}</strong><span>{value}</span></p>")
+            items.append(f'<div class="expo-item">{"".join(rows)}</div>')
+        columns.append(
+            f'<article class="expo-card"><h3>{esc(column["title"])}</h3>{"".join(items)}</article>'
+        )
+    return (
+        '<section class="section expo-preview">'
+        f'<div class="section-head"><p class="kicker">{esc(page["expo_kicker"])}</p>'
+        f'<h2>{esc(page["expo_title"])}</h2></div>'
+        f'<div class="expo-grid">{"".join(columns)}</div>'
+        "</section>"
+    )
+
+
 def render_band(copy: str, href: str, label: str) -> str:
     return (
         '<aside class="band"><div class="wrap cta-row">'
@@ -604,7 +630,7 @@ class Builder:
             for item in page["audiences"]
         )
         faqs = "".join(
-            f'<details class="faq"><summary>{esc(item["q"])}</summary><p>{esc(item["a"])}</p></details>'
+            f'<div class="faq-static"><h3>{esc(item["q"])}</h3><p>{esc(item["a"])}</p></div>'
             for item in page["faqs"]
         )
         checklist = "".join(f"<li>{esc(item)}</li>" for item in page["checklist"])
@@ -642,9 +668,14 @@ class Builder:
             + "</div></div></section>"
             f'<section class="section band-paper"><div class="section-head"><h2>{esc(page["audiences_title"])}</h2></div>'
             f'<div class="grid-4">{audiences}</div></section>'
-            f'<section class="section">{fold(page["window_title"], window_html)}</section>'
-            f'<section class="section">{fold(page["faq_title"], faqs)}</section>'
-            f'<section class="section">{fold(page["checklist_title"], checklist_html)}</section>'
+            + render_expo(page)
+            + '<section class="section bottom-rich"><div class="bottom-grid">'
+            '<div class="bottom-stack">'
+            f'<article class="bottom-card"><h2>{esc(page["window_title"])}</h2>{window_html}</article>'
+            f'<article class="bottom-card"><h2>{esc(page["checklist_title"])}</h2>{checklist_html}</article>'
+            "</div>"
+            f'<article class="bottom-card"><h2>{esc(page["faq_title"])}</h2>{faqs}</article>'
+            "</div></section>"
         )
         band = (
             '<section class="cta-band"><div class="wrap"><div>'
