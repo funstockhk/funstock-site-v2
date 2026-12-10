@@ -1,0 +1,29 @@
+项,趣仓取值,天鼎取值,是否应配置化,理由
+品牌法定名称,趣倉有限公司 FUNSTOCK LIMITED（首页标题与页脚）,香港天鼎國際貿易有限公司 / HK TIANDING INTERNATIONAL TRADE LIMITED（首页标题）,是,两站法定名称不同，模板不能写死一家。
+品牌展示名,FUNSTOCK（页脚徽标 alt 与版权）,天鼎國際 / 天鼎国际 / TIANDING（简体与英文页及 global.js）,是,短名随语言变化，且两站不同。
+域名,funstock.org,tianding.asia,是,canonical 与绝对链接的主机不同。
+canonical 主机,https://funstock.org（首页 link rel=canonical）,未知（三语首页响应均无 canonical）,是,有的站输出 canonical，有的没有，必须按站配置。
+默认语言,zh-Hant，路径 /,zh-Hant，路径 /；简体与英文是子目录,是,默认语和目录约定要进配置。
+语言切换文案,繁體 / 简体 / EN，并带 hreflang,简体与英文静态页为 繁 / 简 / EN；繁体静态 HTML 无切换，由 assets/global.js 注入,是,文案和是否写进静态页都不一样。
+语言路径,/ 、/zh-hans/ 、/en/,/ 、/zh-hans/ 、/en/；繁体导航链接在 JS 里写成 index.html,部分,路径形态相同，但链接是目录还是 index.html 不同。
+主导航,首頁、關於趣倉、產品中心（消費電子/五金門鎖/柔性線路板）、跨境電商、合作方式、聯絡我們,首頁、產品與服務、科學與溯源、服務流程、關於天鼎、渠道合作、聯絡我們,是,栏目数量和名称都不同。
+首页主标题 h1,賦能中國智造出海 / 赋能中国智造出海 / Empowering Chinese manufacturing abroad,香港天鼎國際貿易有限公司 / 香港天鼎国际贸易有限公司 / Global Trade & Health Innovation,是,主标题是各站文案，不能共用。
+首页业务栏目,Core Services 下三条：技術咨詢與開發、進出口貿易、跨境電商代運營,業務範疇五条：技術諮詢、營銷策劃、大健康、花青素、電子商務,是,栏目数和品类都不同。
+首页平台栏目,Amazon、Shopee、TikTok Shop、品牌獨立站,线上首页未见对应四平台栏目,是,趣仓有，天鼎没有，应可配置为空。
+首页展会栏目,线上有「近期展會與市場」三栏（香港/東南亞/歐美）,线上三语首页未见展会栏目,是,有无该栏目必须配置，不能写死。
+首页底部问答,常見問題六条，线上已展开,线上首页无此问答块,是,问答属于站点文案。
+页脚地址,"香港新界屯門新平街2號；英文 2 San Ping Circuit, Tuen Mun, New Territories, Hong Kong","香港沙田黃竹洋街華聯工業大廈B座6樓633室；英文 Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",是,地址不同。
+页脚电邮,Funstockhk@gmail.com,tiandingtr@gmail.com,是,联系邮箱不同。
+页脚版权,© 2026 FUNSTOCK LIMITED,简体/英文页脚为 © 2026 加法定名称与 All rights reserved；繁体静态 HTML 的页脚由 global.js 注入,是,版权句式不同。
+meta description,三语首页各有一条 description，见线上 head,三语首页各有一条 description，见线上 head,是,摘要是各语言文案。
+OG title,与各语言 title 相同，property=og:title,未知（三语首页响应无 og:title）,是,有的站输出 OG，有的不输出。
+OG image,https://funstock.org/assets/img/hero.webp,未知（三语首页响应无 og:image）,是,分享图不能写死。
+hreflang,四条：zh-Hant、zh-Hans、en、x-default,未知（三语首页响应无 hreflang）,是,是否输出 hreflang 要配置。
+sitemap 规则,https://funstock.org/sitemap.xml 200，27 条 loc，不含 thanks，每条带 hreflang,https://tianding.asia/sitemap.xml 404,是,有无站点地图以及条数规则不同。
+robots.txt,200，Allow: /，Sitemap 指向 funstock.org/sitemap.xml,https://tianding.asia/robots.txt 404,是,有无 robots 不同。
+图片规格 产品/主视觉,目录图 HTML 标注 960×640，电商图 1024×572；徽标 SVG 187×64,hero.webp HTML 标注 1600×900；其余业务图未标 width/height。原图像素本次未测，标未知,是,规格来自线上标注，不能共用一套。
+表单位置,首页无表单；/contact/ 有 #rfq-form,首页有 #inq,是,表单在不在首页不同。
+表单端点,线上 assets/js/config.js 的 formEndpoint 为空字符串,mailto:tiandingtr@gmail.com（表单 preventDefault 后打开邮件）,是,一个是空的 Web 端点，一个是 mailto。
+表单字段,联系页字段以线上 #rfq-form 为准；首页无字段,姓名、電郵、公司／機構、洽詢業務（五个业务选项加其他）、洽詢內容,是,字段集合不同。
+看板入口,https://funstock.org/admin/ 404，首页无入口,https://tianding.asia/admin/ 200，标题「天鼎一体化公司管理后台」,是,有无后台入口不同。
+权限/登录,线上未见登录页。角色权限：未知,https://tianding.asia/admin/login.html 200，标题「登录 · 天鼎一体化公司管理后台」。角色权限：未知,是,登录入口有无不同；角色细节两边都未知，不猜。

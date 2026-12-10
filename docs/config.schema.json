@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Company site template config",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "brand", "site", "locales", "nav", "footer", "form", "images", "sitemap", "dashboard"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1, "description": "配置标识，用于 dist 子目录"},
+    "brand": {
+      "type": "object",
+      "required": ["legalName", "displayName", "email"],
+      "properties": {
+        "legalName": {"type": "string", "minLength": 1, "default": ""},
+        "displayName": {"type": "string", "minLength": 1, "default": ""},
+        "email": {"type": "string", "minLength": 1, "default": ""}
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["domain", "canonicalOrigin"],
+      "properties": {
+        "domain": {"type": "string", "minLength": 1, "default": ""},
+        "canonicalOrigin": {"type": "string", "minLength": 1, "default": ""}
+      }
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "htmlLang", "path", "title", "description", "visibleLines"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "default": ""},
+          "htmlLang": {"type": "string", "minLength": 1, "default": ""},
+          "path": {"type": "string", "minLength": 1, "default": "/"},
+          "title": {"type": "string", "minLength": 1, "default": ""},
+          "description": {"type": "string", "minLength": 1, "default": ""},
+          "visibleLines": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    },
+    "nav": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "minItems": 1}}},
+    "footer": {"type": "object", "required": ["email"], "properties": {"email": {"type": "string", "minLength": 1, "default": ""}}},
+    "form": {
+      "type": "object",
+      "required": ["endpoint", "transport"],
+      "properties": {
+        "endpoint": {"type": "string", "minLength": 0, "default": "", "description": "允许空字符串，表示线上未接通"},
+        "transport": {"type": "string", "minLength": 1, "default": ""}
+      }
+    },
+    "images": {"type": "object", "required": ["heroDeclared"], "properties": {"heroDeclared": {}}},
+    "sitemap": {"type": "object", "required": ["present"], "properties": {"present": {"type": "boolean", "default": false}}},
+    "dashboard": {"type": "object", "required": ["publicEntry"], "properties": {"publicEntry": {"type": "boolean", "default": false}}}
+  }
+}

@@ -1397,5 +1397,49 @@ def main() -> None:
     print(f"Wrote {count} pages, 404.html, sitemap, robots, CNAME, and assets/js/config.js")
 
 
+def render_configured_home(config: dict, locale: dict) -> str:
+    """Homepage whose visible text is the live lines stored in the config."""
+    title = locale["title"]
+    description = locale["description"]
+    body = "\n".join(f"<p>{esc(line)}</p>" for line in locale["visibleLines"])
+    origin = config["site"]["canonicalOrigin"].rstrip("/")
+    path = locale["path"]
+    if not path.startswith("/"):
+        path = "/" + path
+    return (
+        "<!DOCTYPE html>\n"
+        f'<html lang="{esc(locale["htmlLang"])}">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        f"<title>{esc(title)}</title>\n"
+        f'<meta name="description" content="{esc(description)}">\n'
+        f'<link rel="canonical" href="{esc(origin + path)}">\n'
+        "</head>\n"
+        "<body>\n"
+        f"<main>\n{body}\n</main>\n"
+        "</body>\n</html>\n"
+    )
+
+
+def build_from_config(config_path: Path) -> None:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    out_root = ROOT / "dist" / str(config["id"])
+    if out_root.exists():
+        import shutil
+        shutil.rmtree(out_root)
+    for locale in config["locales"]:
+        folder = locale["path"].strip("/")
+        target_dir = out_root / folder if folder else out_root
+        target_dir.mkdir(parents=True, exist_ok=True)
+        (target_dir / "index.html").write_text(render_configured_home(config, locale), encoding="utf-8")
+        print(f"Wrote {target_dir.relative_to(ROOT) / 'index.html'}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--config" in sys.argv:
+        index = sys.argv.index("--config")
+        if index + 1 >= len(sys.argv):
+            raise SystemExit("python3 scripts/build.py --config config/<name>.json")
+        build_from_config(Path(sys.argv[index + 1]))
+    else:
+        main()

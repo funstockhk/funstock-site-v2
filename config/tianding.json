@@ -1,0 +1,292 @@
+{
+  "id": "tianding",
+  "brand": {
+    "legalName": "香港天鼎國際貿易有限公司",
+    "legalNameEn": "HK TIANDING INTERNATIONAL TRADE LIMITED",
+    "displayName": "天鼎國際",
+    "email": "tiandingtr@gmail.com"
+  },
+  "site": {
+    "domain": "tianding.asia",
+    "canonicalOrigin": "https://tianding.asia",
+    "localesOrder": [
+      "zh-Hant",
+      "zh-Hans",
+      "en"
+    ]
+  },
+  "locales": [
+    {
+      "id": "zh-Hant",
+      "htmlLang": "zh-Hant",
+      "path": "/",
+      "title": "香港天鼎國際貿易有限公司｜HK TIANDING INTERNATIONAL TRADE LIMITED",
+      "description": "香港天鼎國際貿易有限公司：技術諮詢服務、營銷策劃、大健康產品海外市場運營及諮詢服務、紫米及藍莓來源花青素系列產品研發及海外市場銷售、電子商務運營。",
+      "visibleLines": [
+        "HK TIANDING INTERNATIONAL TRADE LIMITED",
+        "香港天鼎國際貿易有限公司",
+        "立足香港國際商貿樞紐，提供專業技術諮詢、品牌營銷策劃與跨境電子商務運營服務，並專注於大健康產品及以天然紫米、藍莓為核心原料的花青素系列產品研發與海外市場拓展。",
+        "探索業務洽詢",
+        "業務範疇",
+        "OUR BUSINESS",
+        "01",
+        "技術諮詢服務",
+        "按項目需要提供IT系統架構梳理、數字化工作流方案設計與商業技術可行性諮詢支持。",
+        "02",
+        "營銷策劃",
+        "結合目標市場洞察，協助客戶制定國際化品牌定位、視覺傳播策略與整合市場推廣方案。",
+        "03",
+        "大健康產品海外市場運營",
+        "為營養保健與大健康類產品的海外市場准入、渠道搭建及本土化推廣提供全鏈路運營及諮詢服務。",
+        "04",
+        "花青素系列產品研發及銷售",
+        "以高活性天然紫米為主要原料、優質藍莓為協同輔料，深入開展花青素（C3G）系列健康產品的提取工藝與配方研發，並面向海外市場開展B2B與終端銷售。",
+        "05",
+        "電子商務運營",
+        "提供品牌獨立站及主流跨境電商渠道的日常精細化運營、商品視覺優化與跨境履約協同服務。",
+        "聯絡我們",
+        "CONTACT",
+        "公司名稱香港天鼎國際貿易有限公司",
+        "HK TIANDING INTERNATIONAL TRADE LIMITED",
+        "聯絡地址香港沙田黃竹洋街華聯工業大廈B座6樓633室",
+        "Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+        "電子郵件tiandingtr@gmail.com",
+        "姓名",
+        "電郵",
+        "公司／機構",
+        "洽詢業務",
+        "技術諮詢服務",
+        "營銷策劃",
+        "大健康產品海外市場運營及諮詢服務",
+        "紫米及藍莓來源花青素系列產品研發及海外市場銷售",
+        "電子商務運營",
+        "其他",
+        "洽詢內容",
+        "發送郵件",
+        "點擊後將打開您的默認郵件程式，內容已自動填入，確認後發送即可。"
+      ]
+    },
+    {
+      "id": "zh-Hans",
+      "htmlLang": "zh-Hans",
+      "path": "/zh-hans/",
+      "title": "香港天鼎国际贸易有限公司｜HK TIANDING INTERNATIONAL TRADE LIMITED",
+      "description": "香港天鼎国际贸易有限公司：技术咨询服务、营销策划、大健康产品海外市场运营及咨询服务、紫米及蓝莓来源花青素系列产品研发及海外市场销售、电子商务运营。",
+      "visibleLines": [
+        "首页",
+        "产品与服务",
+        "科学与溯源",
+        "服务流程",
+        "关于天鼎",
+        "渠道合作",
+        "联络我们",
+        "繁",
+        "简",
+        "EN",
+        "HK TIANDING INTERNATIONAL TRADE LIMITED",
+        "香港天鼎国际贸易有限公司",
+        "立足香港国际商贸枢纽，提供专业技术咨询、品牌营销策划与跨境电子商务运营服务，并专注于大健康产品及以天然紫米、蓝莓为核心原料的花青素系列产品研发与海外市场拓展。",
+        "探索业务洽询",
+        "业务范畴",
+        "OUR BUSINESS",
+        "01",
+        "技术咨询服务",
+        "按项目需要提供IT系统架构梳理、数字化工作流方案设计与商业技术可行性咨询支持。",
+        "02",
+        "营销策划",
+        "结合目标市场洞察，协助客户制定国际化品牌定位、视觉传播策略与整合市场推广方案。",
+        "03",
+        "大健康产品海外市场运营",
+        "为营养保健与大健康类产品的海外市场准入、渠道搭建及本土化推广提供全链路运营及咨询服务。",
+        "04",
+        "花青素系列产品研发及销售",
+        "以高活性天然紫米为主要原料、优质蓝莓为协同辅料，深入开展花青素（C3G）系列健康产品的提取工艺与配方研发，并面向海外市场开展B2B与终端销售。",
+        "05",
+        "电子商务运营",
+        "提供品牌独立站及主流跨境电商渠道的日常精细化运营、商品视觉优化与跨境履约协同服务。",
+        "联络我们",
+        "CONTACT",
+        "公司名称香港天鼎国际贸易有限公司",
+        "HK TIANDING INTERNATIONAL TRADE LIMITED",
+        "联络地址香港沙田黄竹洋街华联工业大厦B座6楼633室",
+        "Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+        "电子邮件tiandingtr@gmail.com",
+        "姓名",
+        "电邮",
+        "公司／机构",
+        "洽询业务",
+        "技术咨询服务",
+        "营销策划",
+        "大健康产品海外市场运营及咨询服务",
+        "紫米及蓝莓来源花青素系列产品研发及海外市场销售",
+        "电子商务运营",
+        "其他",
+        "洽询内容",
+        "发送邮件",
+        "点击后将打开您的默认邮件程序，内容已自动填入，确认后发送即可。",
+        "鼎",
+        "天鼎国际",
+        "TIANDING",
+        "Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+        "© 2026 香港天鼎国际贸易有限公司 HK TIANDING INTERNATIONAL TRADE LIMITED. All rights reserved. · tiandingtr@gmail.com"
+      ]
+    },
+    {
+      "id": "en",
+      "htmlLang": "en",
+      "path": "/en/",
+      "title": "HK TIANDING INTERNATIONAL TRADE LIMITED",
+      "description": "HK TIANDING INTERNATIONAL TRADE LIMITED: Technical consulting, marketing planning, overseas operations for health products, research and sales of anthocyanin series products from purple rice and blueberries, and e-commerce operations.",
+      "visibleLines": [
+        "Home",
+        "Products & Services",
+        "Science & Traceability",
+        "Our Process",
+        "About Us",
+        "Partners",
+        "Contact",
+        "繁",
+        "简",
+        "EN",
+        "HK TIANDING INTERNATIONAL TRADE LIMITED",
+        "Global Trade & Health Innovation",
+        "Based in the heart of Hong Kong's global trade hub, we provide professional technical consulting, brand marketing, cross-border e-commerce operations, and specialize in the R&D and global sales of high-purity anthocyanin products derived from natural purple rice and blueberries.",
+        "Explore Business Solutions",
+        "Our Business",
+        "SCOPE OF SERVICES",
+        "01",
+        "Technical Consulting",
+        "Providing IT system architecture analysis, digital workflow design, and commercial technical feasibility consulting based on project needs.",
+        "02",
+        "Marketing Planning",
+        "Assisting clients in developing international brand positioning, visual communication strategies, and integrated marketing plans based on target market insights.",
+        "03",
+        "Overseas Health Products Operations",
+        "Providing full-chain operational and consulting services for market access, channel establishment, and localized promotion of nutritional and health products.",
+        "04",
+        "Anthocyanin R&D and Sales",
+        "Using high-activity natural purple rice and premium blueberries, we conduct deep R&D on extraction processes and formulations for anthocyanin (C3G) health products, serving B2B and end-consumers globally.",
+        "05",
+        "E-commerce Operations",
+        "Providing daily refined operations, product visual optimization, and cross-border fulfillment coordination for brand DTC sites and major cross-border e-commerce channels.",
+        "Contact Us",
+        "GET IN TOUCH",
+        "Company NameHK TIANDING INTERNATIONAL TRADE LIMITED",
+        "香港天鼎國際貿易有限公司",
+        "Office AddressRoom 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+        "Emailtiandingtr@gmail.com",
+        "Full Name",
+        "Email",
+        "Company / Organization",
+        "Business Inquiry",
+        "Technical Consulting",
+        "Marketing Planning",
+        "Overseas Health Products Operations",
+        "Anthocyanin R&D and Sales",
+        "E-commerce Operations",
+        "Others",
+        "Message",
+        "Send Email",
+        "Clicking will open your default email app with the content pre-filled.",
+        "鼎",
+        "天鼎国际",
+        "TIANDING",
+        "Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+        "© 2026 香港天鼎国际贸易有限公司 HK TIANDING INTERNATIONAL TRADE LIMITED. All rights reserved. · tiandingtr@gmail.com"
+      ]
+    }
+  ],
+  "nav": {
+    "note": "繁体首页静态 HTML 只有 #global-header 占位，导航由 assets/global.js 注入。简体与英文首页的导航写在静态 HTML 中。",
+    "items": [
+      {
+        "zh-Hant": "首頁",
+        "zh-Hans": "首页",
+        "en": "Home"
+      },
+      {
+        "zh-Hant": "產品與服務",
+        "zh-Hans": "产品与服务",
+        "en": "Products & Services"
+      },
+      {
+        "zh-Hant": "科學與溯源",
+        "zh-Hans": "科学与溯源",
+        "en": "Science & Traceability"
+      },
+      {
+        "zh-Hant": "服務流程",
+        "zh-Hans": "服务流程",
+        "en": "Our Process"
+      },
+      {
+        "zh-Hant": "關於天鼎",
+        "zh-Hans": "关于天鼎",
+        "en": "About Us"
+      },
+      {
+        "zh-Hant": "渠道合作",
+        "zh-Hans": "渠道合作",
+        "en": "Partners"
+      },
+      {
+        "zh-Hant": "聯絡我們",
+        "zh-Hans": "联络我们",
+        "en": "Contact"
+      }
+    ]
+  },
+  "footer": {
+    "address": "Room 633, 6/F, Block B, Wah Luen Industrial Centre, Wong Chuk Yeung Street, Fo Tan, Shatin, HK",
+    "addressZh": "香港沙田黃竹洋街華聯工業大廈B座6樓633室",
+    "email": "tiandingtr@gmail.com",
+    "copyrightObserved": "© 2026 加上法定名称与 All rights reserved，见各语言页脚"
+  },
+  "languageSwitch": {
+    "labelsOnStaticHansAndEn": [
+      "繁",
+      "简",
+      "EN"
+    ],
+    "traditionalStaticHtml": "繁体首页静态 HTML 未见语言切换；切换由 global.js 注入",
+    "hreflang": false
+  },
+  "meta": {
+    "ogTitle": "未知（首页响应无 og:title）",
+    "ogImage": "未知（首页响应无 og:image）",
+    "canonical": "未知（首页响应无 canonical）",
+    "themeColor": "#1F3A2E（仅在 /admin/ 响应中见到；首页 head 未标）"
+  },
+  "sitemap": {
+    "present": false,
+    "url": "https://tianding.asia/sitemap.xml",
+    "liveStatus": "404"
+  },
+  "robots": {
+    "present": false,
+    "liveStatus": "https://tianding.asia/robots.txt 404"
+  },
+  "images": {
+    "hero": {
+      "src": "assets/img/hero.webp",
+      "width": 1600,
+      "height": 900,
+      "altZhHant": "面向維多利亞港的會議室"
+    },
+    "otherImgDimensionsInHtml": "未知（tech/marketing/health/purple-rice/ecommerce 的 img 未标 width/height）",
+    "sourceFilePixels": "未知（本次未下载原图测像素；任务说明原图约 900px，本次不改图）",
+    "heroDeclared": "assets/img/hero.webp 在 HTML 中标注 width=1600 height=900"
+  },
+  "form": {
+    "endpoint": "mailto:tiandingtr@gmail.com",
+    "transport": "首页表单 preventDefault 后跳转 mailto，无服务器端点",
+    "location": "首页 #inq"
+  },
+  "dashboard": {
+    "publicEntry": true,
+    "path": "/admin/",
+    "title": "天鼎一体化公司管理后台",
+    "loginTitle": "登录 · 天鼎一体化公司管理后台"
+  },
+  "permissions": "有 /admin/login.html。具体角色与权限：未知"
+}
