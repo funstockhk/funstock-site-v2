@@ -3,7 +3,7 @@
   "title": "Company site template config",
   "type": "object",
   "additionalProperties": true,
-  "required": ["id", "brand", "site", "locales", "nav", "footer", "form", "images", "sitemap", "dashboard"],
+  "required": ["id", "brand", "site", "seo", "locales", "nav", "footer", "form", "images", "sitemap", "dashboard"],
   "properties": {
     "id": {"type": "string", "minLength": 1, "description": "配置标识，用于 dist 子目录"},
     "brand": {
@@ -21,6 +21,13 @@
       "properties": {
         "domain": {"type": "string", "minLength": 1, "default": ""},
         "canonicalOrigin": {"type": "string", "minLength": 1, "default": ""}
+      }
+    },
+    "seo": {
+      "type": "object",
+      "required": ["canonical"],
+      "properties": {
+        "canonical": {"type": "boolean", "default": true, "description": "为 true 时首页输出 canonical。缺省按 true。趣仓为 true，天鼎为 false。"}
       }
     },
     "locales": {

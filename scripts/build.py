@@ -1406,6 +1406,9 @@ def render_configured_home(config: dict, locale: dict) -> str:
     path = locale["path"]
     if not path.startswith("/"):
         path = "/" + path
+    canonical = ""
+    if config.get("seo", {}).get("canonical", True) is True:
+        canonical = f'<link rel="canonical" href="{esc(origin + path)}">\n'
     return (
         "<!DOCTYPE html>\n"
         f'<html lang="{esc(locale["htmlLang"])}">\n'
@@ -1413,7 +1416,7 @@ def render_configured_home(config: dict, locale: dict) -> str:
         '<meta charset="utf-8">\n'
         f"<title>{esc(title)}</title>\n"
         f'<meta name="description" content="{esc(description)}">\n'
-        f'<link rel="canonical" href="{esc(origin + path)}">\n'
+        f"{canonical}"
         "</head>\n"
         "<body>\n"
         f"<main>\n{body}\n</main>\n"

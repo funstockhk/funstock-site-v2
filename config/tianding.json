@@ -15,6 +15,9 @@
       "en"
     ]
   },
+  "seo": {
+    "canonical": false
+  },
   "locales": [
     {
       "id": "zh-Hant",
