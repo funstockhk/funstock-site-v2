@@ -1,4 +1,4 @@
-# FUNSTOCK site v2
+# FUNSTOCK site
 
 Static company site for FUNSTOCK LIMITED（趣倉有限公司）, restyled to sit closer to the live site at funstock.org: navy, teal, and amber, a Hong Kong hero, and the public product photos. Thirty HTML pages: ten templates in Traditional Chinese, Simplified Chinese, and English. The RFQ form is the main call to action, not the voice of the whole page. No backend, no secrets, and no build step is required to serve the committed HTML.
 
@@ -8,7 +8,6 @@ Product photos, the Hong Kong still used on inner pages, and the wordmarks were 
 
 | Host | URL | When it works |
 | --- | --- | --- |
-| GitHub Pages project path | https://funstockhk.github.io/funstock-site-v2/ | After Pages is enabled from `main` / root, and before a custom domain takes over |
 | Custom domain | https://funstock.org/ | Live host. The committed `CNAME` is `funstock.org`. |
 
 Canonical URLs, `hreflang`, `sitemap.xml`, Open Graph, and JSON-LD use `https://funstock.org`. Links inside the pages are relative, so the same files work at the project path and at the domain root.
@@ -67,33 +66,9 @@ Styling is one shared stylesheet using the live site’s navy (`#0B2545`), teal 
 
 ## Relative links, and the one path setting
 
-Every in-site `href` and `src` is built by `rel_dir()` and `rel_file()` in `scripts/build.py`. Nothing points at `href="/about/"`, which would break under `https://funstockhk.github.io/funstock-site-v2/`.
+Every in-site `href` and `src` is built by `rel_dir()` and `rel_file()` in `scripts/build.py`. Nothing points at `href="/about/"`.
 
-`site.config.json` has a separate `pathPrefix`. It is applied only to canonical, hreflang, sitemap, Open Graph, and JSON-LD URLs. It is not written into navigation links.
-
-Shipped setting (custom domain at the root):
-
-```json
-{
-  "canonicalOrigin": "https://funstock.org",
-  "pathPrefix": ""
-}
-```
-
-To point those absolute SEO URLs at the project Pages host before DNS exists, change the JSON and rebuild:
-
-```json
-{
-  "canonicalOrigin": "https://funstockhk.github.io",
-  "pathPrefix": "/funstock-site-v2"
-}
-```
-
-```bash
-python3 scripts/build.py
-```
-
-Put `canonicalOrigin` back to `https://funstock.org` and `pathPrefix` back to empty before publishing. `customDomain` / the `CNAME` file stays `funstock.org` either way.
+`site.config.json` has a separate `pathPrefix`. It is applied only to canonical, hreflang, sitemap, Open Graph, and JSON-LD URLs. It is not written into navigation links. The shipped value is empty, so those URLs sit at the root of `https://funstock.org`. `customDomain` / the `CNAME` file stays `funstock.org`.
 
 ## Local preview
 
@@ -123,7 +98,7 @@ Commit the regenerated HTML. GitHub Pages serves those files; it does not run th
 
 `site.config.json` → `formEndpoint` is copied into `assets/js/config.js`. Leave it `""` until Funstockhk deploys the Apps Script web app and pastes that `/exec` URL. Empty is the unset state. Do not invent a URL. The Sheet id stays in Apps Script properties, not in this repo. See `gas/SETUP.md`.
 
-While the endpoint is empty, a valid submit does not call `fetch` and does not open `thanks/?status=sent`. It opens that locale’s thanks page with `?status=preview`. When an endpoint is set, `site.js` POSTs the JSON body as `text/plain` (so Apps Script does not need a CORS preflight). The button shows the sending label and `aria-busy`. The thanks page opens with `?status=sent` only after HTTP 2xx and `{"ok":true}`. A non-2xx response, a body that is not `{"ok":true}`, or an 8 second timeout stays on the form and shows the failure line for that language. The button is disabled on the first accepted submit so a double click does not send twice.
+While the endpoint is empty, a valid submit does not call `fetch` and does not open the thanks page. It stays on the form and shows that locale’s failure line. When an endpoint is set, `site.js` POSTs the JSON body as `text/plain` (so Apps Script does not need a CORS preflight). The button shows the sending label and `aria-busy`. The thanks page opens with `?status=sent` only after HTTP 2xx and `{"ok":true}`. A non-2xx response, a body that is not `{"ok":true}`, or an 8 second timeout stays on the form and shows the failure line for that language. The button is disabled on the first accepted submit so a double click does not send twice. A thanks URL opened by hand with `?status=sent` shows the same unsent state as `?status=preview`, because the sent heading is applied only after a submit in that browser tab.
 
 | Field | Name | Required |
 | --- | --- | --- |
@@ -177,7 +152,13 @@ GitHub Pages does not send a 301. These root files are static stand-ins: meta re
 
 ## GitHub Pages and DNS
 
-`funstock.org` is the live custom domain. The committed `CNAME` file is `funstock.org`, and canonical metadata uses `https://funstock.org`. This repository does not change DNS, nameservers, MX, `_dmarc`, or Pages settings. Do not add a `v2.funstock.org` redirect site, and do not delete the existing `v2` DNS record from here.
+`funstock.org` is the live custom domain. The committed `CNAME` file is `funstock.org`, and canonical metadata uses `https://funstock.org`. This repository does not change DNS, nameservers, MX, `_dmarc`, or Pages settings. Do not add another hostname redirect site, and do not delete existing DNS records from here.
+
+## What is published
+
+`scripts/publish_site.py` copies the site into `_site` and leaves out `README.md` and `scripts/`. Those files stay in this repository. `.github/workflows/pages.yml` can deploy that directory with GitHub Actions.
+
+Merging this change does not by itself stop GitHub Pages from serving the repository root. Pages still publishes `README.md` and `scripts/check_static.py` until a repository admin sets Settings, Pages, Build and deployment, Source to GitHub Actions. That setting is not changed here, and DNS is not changed. After both the merge and that setting, `/README.md` and `/scripts/check_static.py` are absent from the published site.
 
 ## Rollback
 

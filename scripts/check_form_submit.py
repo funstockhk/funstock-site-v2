@@ -28,9 +28,19 @@ LANG = {
     "/en/contact/": "en",
 }
 SENT_HEADING = {
-    "zh-Hant": "詢價已送出",
-    "zh-Hans": "询价已提交",
-    "en": "Enquiry sent",
+    "zh-Hant": "已收到",
+    "zh-Hans": "已收到",
+    "en": "Received",
+}
+PREVIEW_KICKER = {
+    "zh-Hant": "未送出",
+    "zh-Hans": "未提交",
+    "en": "Not sent",
+}
+THANKS = {
+    "zh-Hant": "/thanks/",
+    "zh-Hans": "/zh-hans/thanks/",
+    "en": "/en/thanks/",
 }
 
 
@@ -156,8 +166,11 @@ def main() -> int:
             if "status=sent" not in page.url:
                 failures.append(f"{path} url {page.url}")
             heading = page.locator("h1").inner_text()
+            kicker = page.locator("[data-thanks-kicker]").evaluate("el => (el.textContent || '').trim()")
             if heading != SENT_HEADING[lang]:
                 failures.append(f"{path} sent heading {heading}")
+            if kicker != heading:
+                failures.append(f"{path} kicker {kicker!r} does not match heading {heading!r}")
             if page.locator("[data-thanks-sent]").get_attribute("hidden") is not None:
                 failures.append(f"{path} sent copy stayed hidden")
             if len(ROWS) != before + 1:
@@ -229,11 +242,42 @@ def main() -> int:
         page.wait_for_timeout(3200)
         before = len(ROWS)
         page.evaluate(fill_js())
-        page.wait_for_url("**/thanks/?status=preview", timeout=3000)
-        if "status=sent" in page.url:
-            failures.append("empty endpoint jumped to sent")
+        page.wait_for_timeout(400)
+        if "/thanks/" in page.url or "status=sent" in page.url:
+            failures.append(f"empty endpoint navigated to {page.url}")
+        if page.locator("[data-form-error]").inner_text() != FAIL_TEXT["/contact/"]:
+            failures.append("empty endpoint did not show the failure line")
         if len(ROWS) != before:
             failures.append("empty endpoint wrote a sheet row")
+
+        for path, lang in LANG.items():
+            page.goto(origin + path, wait_until="domcontentloaded")
+            page.wait_for_selector("#rfq-submit:enabled")
+            page.evaluate("(url) => { window.FUNSTOCK_CONFIG.formEndpoint = url; }", mock + "/ok")
+            page.wait_for_timeout(3200)
+            page.context.set_offline(True)
+            page.evaluate(fill_js())
+            page.wait_for_timeout(500)
+            page.context.set_offline(False)
+            if "/thanks/" in page.url:
+                failures.append(f"{path} offline navigated to {page.url}")
+            if page.locator("[data-form-error]").inner_text() != FAIL_TEXT[path]:
+                failures.append(f"{path} offline failure copy mismatch")
+
+        manual = browser.new_context()
+        manual_page = manual.new_page()
+        for lang, path in THANKS.items():
+            manual_page.goto(origin + path + "?status=sent", wait_until="domcontentloaded")
+            visible = manual_page.locator("main").inner_text()
+            if "已送出" in visible or "Enquiry sent" in visible:
+                failures.append(f"{path} manual sent still says it was sent: {visible[:80]}")
+            if manual_page.locator("[data-thanks-kicker]").evaluate("el => (el.textContent || '').trim()") != PREVIEW_KICKER[lang]:
+                failures.append(f"{path} manual sent kicker is not the preview kicker")
+            if manual_page.locator("[data-thanks-preview]").get_attribute("hidden") is not None:
+                failures.append(f"{path} manual sent did not show the preview message")
+            if manual_page.locator("h1").inner_text() == SENT_HEADING[lang]:
+                failures.append(f"{path} manual sent used the success heading")
+        manual.close()
 
         browser.close()
 
@@ -242,7 +286,7 @@ def main() -> int:
     print(json.dumps({"failures": failures, "rows": len(ROWS), "late_hang_responses": LATE["count"]}, ensure_ascii=False, indent=2))
     if failures:
         return 1
-    print("PASS local form mock: 3 languages stored, failure and timeout stayed on the page, empty endpoint did not mark sent")
+    print("PASS local form mock: 3 languages stored, empty endpoint and offline stay on the page, manual ?status=sent does not show the success heading")
     print("Live Sheet was not written. Apps Script was not deployed.")
     return 0
 

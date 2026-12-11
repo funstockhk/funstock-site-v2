@@ -1,0 +1,50 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the publish directory without README or scripts
+        run: python3 scripts/publish_site.py
+      - name: Internal files stay in git and out of the publish directory
+        run: |
+          test -f README.md
+          test -f scripts/check_static.py
+          test ! -e _site/README.md
+          test ! -e _site/scripts/check_static.py
+          test ! -d _site/scripts
+          test -f _site/index.html
+          test -f _site/CNAME
+          test -f _site/gas/Code.gs
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: contents
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the publish directory
+        run: python3 scripts/publish_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

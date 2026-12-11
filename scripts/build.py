@@ -1011,7 +1011,8 @@ class Builder:
         contact = self.href(locale, "thanks", "contact")
         inner = (
             '<div class="page-hero">'
-            f'<p class="kicker">{esc(page["kicker"])}</p>'
+            f'<p class="kicker" data-thanks-kicker data-kicker-sent="{esc(page["kicker_sent"])}" '
+            f'data-kicker-preview="{esc(page["kicker"])}">{esc(page["kicker"])}</p>'
             f'<h1 data-thanks-heading data-sent-heading="{esc(page["h1_sent"])}" '
             f'data-sent-title="{esc(page["title_sent"])}">{esc(page["h1"])}</h1></div>'
             f'<p class="note" data-thanks-default>{with_email(page["default_text"])}</p>'
